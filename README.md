@@ -64,7 +64,7 @@ uv run python scripts/seed_data.py        # testovací data: catalog/*.md a data
 ```
 
 Všechna data jsou smyšlená a vytváří je skript [scripts/seed_data.py](scripts/seed_data.py):
-katalog s 29 produkty v 9 kategoriích (dresy, trenýrky a štulpny, výbava, míče, obuv, trénink, trička,
+katalog s 29 produkty v 11 kategoriích (dresy, trenýrky a štulpny, výbava, míče, obuv, trénink, trička,
 mikiny, kalhoty, bundy, doplňky; přehled v [catalog/README.md](catalog/README.md)) a 12 objednávek.
 Katalog je v repu kvůli čitelnosti (test hlídá, že odpovídá výstupu skriptu). Databáze se do gitu nedává.
 

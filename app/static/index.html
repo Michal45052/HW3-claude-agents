@@ -3,254 +3,547 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panenka Sport – AI agenti</title>
+<title>Panenka Sport – zákaznická podpora</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f3d2f'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23f5efe3' font-family='Georgia'%3EPS%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --cream: #f6efe2; --paper: #fffaf1; --ink: #2b2118; --muted: #7a6a58;
-    --orange: #c8571b; --green: #2f5d46; --mustard: #d9a521; --red: #a4161a; --line: #e3d6c0; --plum: #5b3a5e;
+    --bg: #f4efe6; --surface: #fffdf9; --surface-2: #faf5ec; --ink: #1d1a16; --ink-2: #4a4238; --muted: #8a7f72;
+    --line: #e6ddcf; --line-2: #d9cdb9;
+    --green: #1f3d2f; --green-2: #2f5d46; --orange: #c4572a; --mustard: #d8a43a; --plum: #5b3a5e;
+    --ok: #2f7a4f; --err: #b3261e; --err-bg: #fdecea; --warn-bg: #fff6df;
+    --radius: 14px; --shadow: 0 1px 2px rgba(29,26,22,.06), 0 8px 24px rgba(29,26,22,.06);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--cream); color: var(--ink);
-         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
-  header { border-bottom: 4px solid var(--orange); box-shadow: 0 4px 0 var(--mustard), 0 8px 0 var(--green);
-           padding-bottom: .75rem; margin-bottom: 2rem; }
-  h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; letter-spacing: .02em; }
-  .slogan { margin: .2rem 0 0; color: var(--muted); font-style: italic; }
-  label { font-weight: 600; display: block; margin-bottom: .35rem; }
-  textarea { width: 100%; min-height: 5.5rem; padding: .75rem; font: inherit; border: 2px solid var(--line);
-             border-radius: 6px; background: var(--paper); resize: vertical; }
-  textarea:focus { outline: none; border-color: var(--orange); }
-  .examples { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 1rem; font-size: .85rem; }
-  .examples button { border: 1px dashed var(--muted); background: transparent; color: var(--muted);
-                     border-radius: 999px; padding: .15rem .65rem; cursor: pointer; font: inherit; }
-  .examples button:hover { color: var(--ink); border-color: var(--ink); }
-  .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
-  @media (max-width: 640px) { .buttons { grid-template-columns: repeat(2, 1fr); } }
-  .agent-btn { border: 0; border-radius: 6px; padding: .85rem .5rem; font: inherit; font-weight: 700;
-               color: #fff; cursor: pointer; line-height: 1.25; }
-  .agent-btn small { display: block; font-weight: 400; opacity: .85; font-size: .76rem; }
-  .agent-btn[data-button="1"] { background: var(--green); }
-  .agent-btn[data-button="2"] { background: var(--orange); }
-  .agent-btn[data-button="3"] { background: var(--mustard); color: var(--ink); }
-  .agent-btn[data-button="4"] { background: var(--plum); }
-  .agent-btn:disabled { opacity: .45; cursor: wait; }
-  .convo { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .85rem; color: var(--muted); }
-  .convo button { border: 1px solid var(--muted); background: transparent; border-radius: 4px; padding: .15rem .6rem;
-                  font: inherit; color: var(--ink); cursor: pointer; }
-  section.result { margin-top: 2rem; }
-  .result h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 1.25rem 0 .5rem; }
-  #agent-name { color: var(--ink); text-transform: none; letter-spacing: 0; }
-  #answer { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1rem;
-            min-height: 4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  #answer.empty { color: var(--muted); font-style: italic; }
-  .cursor::after { content: "▍"; animation: blink 1s steps(1) infinite; color: var(--orange); }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 55%, transparent); outline-offset: 2px; }
+
+  /* ---------- top bar ---------- */
+  .topbar { background: var(--green); color: #f5efe3; }
+  .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 14px; }
+  .logo { width: 42px; height: 42px; border-radius: 50%; background: #f5efe3; color: var(--green); display: grid;
+          place-items: center; font: 700 16px/1 var(--serif); letter-spacing: .02em; flex: none;
+          box-shadow: inset 0 0 0 3px var(--green), inset 0 0 0 5px var(--mustard); }
+  .brand { display: flex; flex-direction: column; }
+  .brand b { font: 600 21px/1.1 var(--serif); letter-spacing: .01em; }
+  .brand span { font-size: 12.5px; opacity: .75; font-style: italic; }
+  .topbar .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(245,239,227,.25); border-radius: 999px;
+          padding: 5px 12px; font-size: 12.5px; color: #e9e1d2; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #7fd39b; box-shadow: 0 0 0 3px rgba(127,211,155,.18); }
+  .stripes { height: 6px; background: linear-gradient(180deg, var(--orange) 0 33%, var(--mustard) 33% 66%, var(--green-2) 66% 100%); }
+
+  /* ---------- layout ---------- */
+  .layout { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; display: grid;
+            grid-template-columns: 400px 1fr; gap: 28px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .composer { position: static !important; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* ---------- composer ---------- */
+  .composer { position: sticky; top: 20px; padding: 22px; }
+  .composer h1 { font: 600 22px/1.25 var(--serif); margin: 0 0 4px; }
+  .composer .lead { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+  .field { position: relative; }
+  textarea { width: 100%; min-height: 116px; resize: vertical; padding: 14px 14px 26px; border-radius: 12px;
+             border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink); font: inherit; line-height: 1.5;
+             transition: border-color .15s, box-shadow .15s, background .15s; }
+  textarea:focus { outline: none; border-color: var(--green-2); background: #fff;
+                   box-shadow: 0 0 0 4px color-mix(in srgb, var(--green-2) 14%, transparent); }
+  .counter { position: absolute; right: 12px; bottom: 9px; font-size: 11.5px; color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  kbd { font: 11px var(--mono); background: var(--surface-2); border: 1px solid var(--line-2); border-bottom-width: 2px;
+        border-radius: 5px; padding: 0 5px; }
+  .section-label { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600;
+                   margin: 18px 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); border-radius: 999px;
+          padding: 4px 11px; font-size: 12.5px; cursor: pointer; transition: all .15s; }
+  .chip:hover { border-color: var(--green-2); color: var(--green); background: #f3f7f4; }
+
+  .agents { display: grid; gap: 8px; }
+  .agent-btn { --c: var(--green-2); display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px;
+               width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+               background: var(--surface); color: var(--ink); cursor: pointer; transition: border-color .15s, box-shadow .15s, transform .05s; }
+  .agent-btn:hover { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 12%, transparent); }
+  .agent-btn:active { transform: translateY(1px); }
+  .agent-btn:disabled { opacity: .5; cursor: progress; }
+  .agent-btn.active { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, var(--surface)); }
+  .agent-btn[data-button="1"] { --c: var(--green-2); }
+  .agent-btn[data-button="2"] { --c: var(--orange); }
+  .agent-btn[data-button="3"] { --c: #b8861f; }
+  .agent-btn[data-button="4"] { --c: var(--plum); }
+  .badge { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+           background: var(--c); font: 700 15px/1 var(--serif); }
+  .agent-btn .t { display: flex; flex-direction: column; min-width: 0; }
+  .agent-btn .t b { font-weight: 650; font-size: 14.5px; }
+  .agent-btn .t small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+  .agent-btn .cap { font: 11px var(--mono); color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent);
+                    padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+  .convo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px;
+           padding-top: 14px; border-top: 1px dashed var(--line-2); font-size: 12.5px; color: var(--muted); }
+  .ghost { border: 1px solid var(--line-2); background: transparent; color: var(--ink-2); border-radius: 8px; padding: 5px 10px;
+           cursor: pointer; font-size: 12.5px; }
+  .ghost:hover { border-color: var(--ink-2); color: var(--ink); }
+
+  /* ---------- thread ---------- */
+  .panel { min-height: 520px; padding: 0; overflow: hidden; }
+  .panel-head { display: flex; align-items: center; gap: 10px; padding: 16px 22px; border-bottom: 1px solid var(--line);
+                background: var(--surface-2); }
+  .panel-head h2 { margin: 0; font: 600 16px/1.2 var(--serif); }
+  .panel-head .sub { color: var(--muted); font-size: 12.5px; }
+  .thread { padding: 22px; display: flex; flex-direction: column; gap: 26px; }
+  .empty { text-align: center; padding: 64px 24px; color: var(--muted); }
+  .empty .ball { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 50%; border: 2px dashed var(--line-2);
+                 display: grid; place-items: center; font: 600 22px var(--serif); color: var(--line-2); }
+  .empty h3 { margin: 0 0 6px; font: 600 18px var(--serif); color: var(--ink-2); }
+  .empty p { margin: 0 auto; max-width: 420px; font-size: 13.5px; }
+
+  .q { align-self: flex-end; max-width: 80%; background: var(--green); color: #f5efe3; padding: 10px 14px;
+       border-radius: 14px 14px 4px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .a { --c: var(--green-2); border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; }
+  .a[data-button="2"] { --c: var(--orange); } .a[data-button="3"] { --c: #b8861f; } .a[data-button="4"] { --c: var(--plum); }
+  .a-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line);
+            border-left: 4px solid var(--c); }
+  .a-head .badge { width: 28px; height: 28px; border-radius: 8px; font-size: 13px; }
+  .a-head b { font-size: 14px; }
+  .a-head code { font: 11.5px var(--mono); color: var(--muted); }
+  .status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+  .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--c);
+             animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .resumed { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); }
+
+  .answer { padding: 14px 18px 4px; overflow-wrap: anywhere; }
+  .answer.typing > :last-child::after { content: ""; display: inline-block; width: 7px; height: 1em; margin-left: 2px;
+                                        vertical-align: -2px; background: var(--c); animation: blink 1s steps(1) infinite; }
+  .answer .placeholder { color: var(--muted); font-style: italic; }
   @keyframes blink { 50% { opacity: 0; } }
-  .notice { margin-top: .75rem; padding: .75rem 1rem; border-radius: 6px; display: none; }
-  .notice.show { display: block; }
-  #error { background: #fde8e6; border-left: 5px solid var(--red); color: var(--red); }
-  #warning { background: #fff4d6; border-left: 5px solid var(--mustard); }
-  .hidden { display: none; }
-  table { width: 100%; border-collapse: collapse; background: var(--paper); font-size: .9rem; }
-  th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
-  th { background: #efe3cf; }
-  .list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
-  #tools li details { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .7rem; }
-  #tools li.sub { margin-left: 1.75rem; }
-  #tools li.sub summary::before { content: "↳ "; color: var(--muted); }
-  #tools summary { cursor: pointer; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
-  .st { display: inline-block; width: 1.4rem; font-weight: 700; }
-  .ok { color: var(--green); } .fail { color: var(--red); } .run { color: var(--muted); }
-  #tools pre { margin: .4rem 0 0; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
-  .none { color: var(--muted); font-style: italic; }
-  #audit li { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; color: var(--muted); }
-  #meta { margin-top: .75rem; color: var(--muted); font-size: .85rem; }
-  footer { margin-top: 3rem; font-size: .8rem; color: var(--muted); }
+  .md p { margin: 0 0 10px; } .md ul, .md ol { margin: 0 0 10px; padding-left: 22px; } .md li { margin: 2px 0; }
+  .md h1, .md h2, .md h3, .md h4 { font-family: var(--serif); margin: 14px 0 6px; line-height: 1.25; }
+  .md h1 { font-size: 20px; } .md h2 { font-size: 17px; } .md h3, .md h4 { font-size: 15px; }
+  .md code { font: 12.5px var(--mono); background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+  .md blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--line-2); color: var(--ink-2); }
+
+  .notice { margin: 8px 18px; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; display: flex; gap: 8px; }
+  .notice.err { background: var(--err-bg); color: var(--err); border: 1px solid #f3c9c5; }
+  .notice.warn { background: var(--warn-bg); color: #7a5a10; border: 1px solid #f0dca5; }
+
+  .block { margin: 6px 18px 12px; }
+  .block-title { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 10px 0 6px; }
+  .orders { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border: 1px solid var(--line);
+            border-radius: 10px; overflow: hidden; }
+  .orders th { background: var(--surface-2); text-align: left; font-weight: 600; color: var(--ink-2); }
+  .orders th, .orders td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .orders tr:last-child td { border-bottom: 0; }
+  .orders td.items { white-space: pre-line; font-size: 12.5px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+         background: #eef1ef; color: var(--ink-2); }
+  .tag.s-odeslana { background: #e6f0fb; color: #1d5fa8; } .tag.s-dorucena { background: #e5f4ea; color: var(--ok); }
+  .tag.s-zrusena, .tag.s-vracena { background: var(--err-bg); color: var(--err); }
+  .tag.s-zaplacena { background: #fff3d6; color: #8a6210; } .tag.s-prijata { background: #f1ecf6; color: var(--plum); }
+
+  details.fold { border-top: 1px solid var(--line); }
+  details.fold > summary { list-style: none; cursor: pointer; padding: 10px 18px; font-size: 12.5px; color: var(--ink-2);
+                           display: flex; align-items: center; gap: 8px; user-select: none; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.fold[open] > summary::before { transform: rotate(90deg); }
+  details.fold > summary .count { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+                                  padding: 0 7px; font-size: 11.5px; }
+  .timeline { list-style: none; margin: 0; padding: 0 18px 12px; }
+  .timeline > li { position: relative; padding: 0 0 0 22px; }
+  .timeline > li::before { content: ""; position: absolute; left: 6px; top: 22px; bottom: -2px; width: 1px; background: var(--line); }
+  .timeline > li:last-child::before { display: none; }
+  .timeline > li.sub { margin-left: 22px; }
+  .timeline .node { position: absolute; left: 0; top: 9px; width: 13px; height: 13px; border-radius: 50%;
+                    border: 2px solid var(--line-2); background: #fff; }
+  .timeline li.ok > .node { border-color: var(--ok); background: var(--ok); }
+  .timeline li.fail > .node { border-color: var(--err); background: var(--err); }
+  .timeline li.run > .node { border-color: var(--c); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); } }
+  .timeline details > summary { list-style: none; cursor: pointer; padding: 5px 0; font: 13px var(--mono); color: var(--ink);
+                                display: flex; gap: 8px; align-items: baseline; }
+  .timeline details > summary::-webkit-details-marker { display: none; }
+  .timeline .arg { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+  .timeline li.fail .tname { color: var(--err); }
+  .timeline pre { margin: 2px 0 8px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line);
+                  border-radius: 8px; font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+  .none { color: var(--muted); font-style: italic; font-size: 13px; padding: 0 18px 12px; }
+
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 18px 14px; border-top: 1px solid var(--line); }
+  .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-width: 92px; }
+  .stat span { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .stat b { font: 600 15px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+  .audit { list-style: none; margin: 0; padding: 0 18px 12px; font: 12.5px/1.7 var(--mono); color: var(--ink-2); }
+  .audit .ok { color: var(--ok); } .audit .fail { color: var(--err); }
+
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: 12px;
+           display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Panenka Sport</h1>
-    <p class="slogan">chce to cit, ne sílu · zákaznická podpora s AI agenty</p>
-  </header>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo" aria-hidden="true">PS</div>
+    <div class="brand"><b>Panenka Sport</b><span>chce to cit, ne sílu</span></div>
+    <div class="spacer"></div>
+    <span class="pill"><span class="dot"></span>Zákaznická podpora · 4 AI agenti</span>
+  </div>
+</div>
+<div class="stripes" aria-hidden="true"></div>
 
-  <form id="form" onsubmit="return false">
-    <label for="q">Dotaz</label>
-    <textarea id="q" maxlength="2000" placeholder="Např. Jakou bundu doporučíš na zimní zápas?"></textarea>
-    <div class="examples" aria-label="Příklady dotazů">
-      <button type="button">Jakou bundu doporučíš na zimní zápas?</button>
-      <button type="button">A kolik stojí?</button>
-      <button type="button">Jaký je stav objednávky PS-1002?</button>
-      <button type="button">Jaké objednávky má eva.ukazkova@example.com?</button>
-      <button type="button">Jaký je stav objednávky PS-99999?</button>
-      <button type="button">Napiš popis produktu Retro dres Dloubák 76.</button>
-    </div>
-    <div class="buttons">
-      <button class="agent-btn" data-button="1" type="button">1 · Produktový poradce<small>product-expert · čte katalog</small></button>
-      <button class="agent-btn" data-button="2" type="button">2 · Objednávky<small>order-agent · MCP databáze</small></button>
-      <button class="agent-btn" data-button="3" type="button">3 · Copywriter<small>copywriter · skill brand-voice</small></button>
-      <button class="agent-btn" data-button="4" type="button">4 · Vyber sám<small>supervisor · agenta vybere model</small></button>
-    </div>
-    <div class="convo">
-      <span id="convo-state">Nová konverzace</span>
-      <button type="button" id="new-convo">Nová konverzace</button>
-    </div>
-  </form>
+<main class="layout">
+  <!-- ======================= levý sloupec: dotaz a agenti ======================= -->
+  <section class="card composer" aria-labelledby="ask-title">
+    <h1 id="ask-title">S čím můžeme pomoct?</h1>
+    <p class="lead">Napiš dotaz a vyber, který agent ho má vyřídit.</p>
 
-  <section class="result" aria-live="polite">
-    <h2>Odpověď <span id="agent-name"></span></h2>
-    <div id="answer" class="empty">Napiš dotaz a vyber agenta.</div>
-    <div id="warning" class="notice"></div>
-    <div id="error" class="notice" role="alert"></div>
+    <form id="form" onsubmit="return false">
+      <div class="field">
+        <label for="q" class="sr">Dotaz</label>
+        <textarea id="q" maxlength="2000" placeholder="Např. Jakou bundu doporučíš na zimní zápas?"></textarea>
+        <span class="counter" id="counter">0 / 2000</span>
+      </div>
+      <div class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> odešle dotaz naposledy použitému agentovi</div>
 
-    <div id="orders-box" class="hidden">
-      <h2>Objednávky (strukturovaný výstup)</h2>
-      <table>
-        <thead><tr><th>Číslo</th><th>Stav</th><th>Vytvořena</th><th>Položky</th><th>Celkem</th><th>Doprava</th></tr></thead>
-        <tbody id="orders"></tbody>
-      </table>
-    </div>
+      <div class="section-label">Zkus třeba</div>
+      <div class="chips" id="examples">
+        <button type="button" class="chip">Jakou bundu doporučíš na zimní zápas?</button>
+        <button type="button" class="chip">A kolik stojí?</button>
+        <button type="button" class="chip">Jaký je stav objednávky PS-1002?</button>
+        <button type="button" class="chip">Jaké objednávky má eva.ukazkova@example.com?</button>
+        <button type="button" class="chip">Jaký je stav objednávky PS-99999?</button>
+        <button type="button" class="chip">Napiš popis produktu Retro dres Dloubák 76.</button>
+      </div>
 
-    <h2>Nástroje, které agent volal</h2>
-    <ul id="tools" class="list"><li class="none">zatím žádné</li></ul>
-    <div id="meta"></div>
+      <div class="section-label">Agent</div>
+      <div class="agents">
+        <button class="agent-btn" data-button="1" type="button">
+          <span class="badge">1</span>
+          <span class="t"><b>Produktový poradce</b><small>Poradí se zbožím z katalogu</small></span>
+          <span class="cap">Read · Grep · Glob</span>
+        </button>
+        <button class="agent-btn" data-button="2" type="button">
+          <span class="badge">2</span>
+          <span class="t"><b>Objednávky</b><small>Stav objednávky z databáze</small></span>
+          <span class="cap">MCP orders</span>
+        </button>
+        <button class="agent-btn" data-button="3" type="button">
+          <span class="badge">3</span>
+          <span class="t"><b>Copywriter</b><small>Popis produktu ve stylu značky</small></span>
+          <span class="cap">skill brand-voice</span>
+        </button>
+        <button class="agent-btn" data-button="4" type="button">
+          <span class="badge">4</span>
+          <span class="t"><b>Vyber sám</b><small>Dispečer předá dotaz správnému agentovi</small></span>
+          <span class="cap">sub-agenti</span>
+        </button>
+      </div>
 
-    <h2>Audit z HTTP hooku</h2>
-    <ul id="audit" class="list"><li class="none">zatím nic</li></ul>
+      <div class="convo">
+        <span id="convo-state">Nová konverzace</span>
+        <button type="button" class="ghost" id="new-convo">↺ Nová konverzace</button>
+      </div>
+    </form>
   </section>
 
-  <footer>Smyšlený e-shop pro domácí úkol. Všechna data jsou vymyšlená.</footer>
+  <!-- ======================= pravý sloupec: konverzace ======================= -->
+  <section class="card panel" aria-labelledby="thread-title">
+    <div class="panel-head">
+      <h2 id="thread-title">Konverzace</h2>
+      <span class="sub" id="thread-sub">odpovědi se vypisují průběžně</span>
+    </div>
+    <div class="thread" id="thread" aria-live="polite">
+      <div class="empty" id="empty">
+        <div class="ball">⚽</div>
+        <h3>Zatím tu nic není</h3>
+        <p>Zeptej se na zboží, na stav objednávky, nebo si nech napsat popis produktu.
+           Pod každou odpovědí uvidíš, jaké nástroje agent použil.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
+<footer>
+  <span>Smyšlený e-shop pro domácí úkol · všechna data jsou vymyšlená</span>
+  <span>Claude Agent SDK · agenti z <code>.claude/agents</code></span>
+</footer>
+
 <script>
+const AGENTS = {
+  "1": { name: "Produktový poradce", id: "product-expert" },
+  "2": { name: "Objednávky", id: "order-agent" },
+  "3": { name: "Copywriter", id: "copywriter" },
+  "4": { name: "Vyber sám", id: "supervisor" },
+};
 const $ = (id) => document.getElementById(id);
-const answer = $("answer"), toolsList = $("tools"), errorBox = $("error"), warningBox = $("warning");
+const thread = $("thread"), q = $("q");
 const buttons = [...document.querySelectorAll(".agent-btn")];
-let source = null, finished = false, sessionId = null;
-// Pokračování konverzace: každé tlačítko má vlastní konverzaci (session_id od serveru).
-const sessions = {}, turns = {};
-const toolItems = new Map();
+const sessions = {}, turns = {};   // pokračování konverzace: session_id a počet dotazů pro každé tlačítko
+let source = null, lastButton = "1", threadButton = null;
 
-document.querySelectorAll(".examples button").forEach((b) =>
-  b.addEventListener("click", () => { $("q").value = b.textContent; $("q").focus(); }));
-buttons.forEach((b) => b.addEventListener("click", () => ask(b.dataset.button)));
-$("new-convo").addEventListener("click", () => {
-  for (const k of Object.keys(sessions)) { delete sessions[k]; delete turns[k]; }
-  $("convo-state").textContent = "Nová konverzace";
-});
-
+/* ---------------- drobné pomocníky ---------------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+/* Bezpečný mini-Markdown: nejdřív escapovat HTML, pak jen pár značek (tučně, kurzíva, kód, nadpisy, seznamy). */
+function inline(s) {
+  return s.replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+}
+function markdown(src) {
+  const lines = esc(src).split(/\r?\n/);
+  let html = "", list = null, para = [];
+  const flushPara = () => { if (para.length) { html += "<p>" + inline(para.join("<br>")) + "</p>"; para = []; } };
+  const closeList = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    let m;
+    if (!line.trim()) { flushPara(); closeList(); continue; }
+    if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flushPara(); closeList(); html += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; continue; }
+    if (/^(-{3,}|\*{3,})$/.test(line.trim())) { flushPara(); closeList(); html += "<hr>"; continue; }
+    if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { flushPara(); if (list !== "ul") { closeList(); html += "<ul>"; list = "ul"; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { flushPara(); if (list !== "ol") { closeList(); html += "<ol>"; list = "ol"; } html += `<li>${inline(m[1])}</li>`; continue; }
+    if ((m = line.match(/^&gt;\s?(.*)$/))) { flushPara(); closeList(); html += `<blockquote>${inline(m[1])}</blockquote>`; continue; }
+    closeList(); para.push(line);
+  }
+  flushPara(); closeList();
+  return html;
+}
+function shortArg(input) {
+  if (!input || typeof input !== "object") return "";
+  const v = input.order_id || input.email || input.file_path || input.pattern || input.skill || input.subagent_type || input.prompt || "";
+  return String(v).replace(/^.*[\\/](catalog|out)[\\/]/, "$1/");
+}
 function setBusy(busy) { buttons.forEach((b) => (b.disabled = busy)); }
-function show(box, text) { box.textContent = text; box.classList.toggle("show", Boolean(text)); }
-function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 
-function reset(label) {
-  answer.textContent = ""; answer.classList.remove("empty"); answer.classList.add("cursor");
-  toolsList.innerHTML = '<li class="none">zatím žádné</li>'; toolItems.clear();
-  $("audit").innerHTML = '<li class="none">čekám na konec běhu…</li>';
-  $("orders-box").classList.add("hidden"); $("orders").innerHTML = "";
-  show(errorBox, ""); show(warningBox, ""); $("meta").textContent = "";
-  $("agent-name").textContent = label ? "· " + label : "";
-  sessionId = null;
+/* ---------------- konverzace a vlákno ---------------- */
+function updateConvoState() {
+  const n = turns[threadButton] || 0;
+  $("convo-state").textContent = n && threadButton
+    ? `${AGENTS[threadButton].name}: ${n}. dotaz · další naváže`
+    : "Nová konverzace";
+  $("thread-sub").textContent = threadButton ? `s agentem ${AGENTS[threadButton].id}` : "odpovědi se vypisují průběžně";
+}
+function newConversation() {
+  for (const k of Object.keys(sessions)) { delete sessions[k]; delete turns[k]; }
+  threadButton = null;
+  thread.innerHTML = "";
+  thread.appendChild(emptyState);
+  updateConvoState();
+}
+const emptyState = $("empty");
+
+function createTurn(button, question, resumed) {
+  if (threadButton !== button) {  // jiné tlačítko = jiná konverzace
+    thread.innerHTML = "";
+    threadButton = button;
+  }
+  emptyState.remove();
+  const agent = AGENTS[button];
+  thread.appendChild(el("div", "q", question));
+
+  const a = el("article", "a");
+  a.dataset.button = button;
+  const head = el("header", "a-head");
+  head.append(el("span", "badge", button));
+  head.append(el("b", null, agent.name));
+  head.append(el("code", null, agent.id));
+  if (resumed) head.append(el("span", "resumed", "navazuje"));
+  const status = el("span", "status");
+  status.innerHTML = '<span class="spinner"></span>pracuje…';
+  head.append(status);
+
+  const answer = el("div", "answer md typing");
+  answer.innerHTML = '<p class="placeholder">Přemýšlím…</p>';
+  const notices = el("div");
+  const orders = el("div");
+
+  const tools = el("details", "fold"); tools.open = true;
+  const tSum = el("summary"); tSum.append("Nástroje, které agent volal "); const tCount = el("span", "count", "0"); tSum.append(tCount);
+  const timeline = el("ol", "timeline");
+  const tNone = el("div", "none", "Zatím žádné.");
+  tools.append(tSum, timeline, tNone);
+
+  const stats = el("div", "stats");
+  const audit = el("details", "fold");
+  const aSum = el("summary"); aSum.append("Audit z HTTP hooku "); const aCount = el("span", "count", "…"); aSum.append(aCount);
+  const auditList = el("ul", "audit");
+  audit.append(aSum, auditList);
+
+  a.append(head, answer, notices, orders, tools, stats, audit);
+  thread.appendChild(a);
+  a.scrollIntoView({ behavior: "smooth", block: "start" });
+  return { a, status, answer, notices, orders, timeline, tNone, tCount, stats, auditList, aCount, text: "", items: new Map(), session: null };
 }
 
-function addTool(ev) {
-  if (toolItems.size === 0) toolsList.innerHTML = "";
-  const li = el("li", null, ev.parent ? "sub" : "");
-  li.innerHTML = '<details><summary><span class="st run">…</span><span class="name"></span></summary><pre class="input"></pre><pre class="out"></pre></details>';
+function addNotice(t, kind, msg) {
+  const n = el("div", "notice " + kind);
+  n.append(el("span", null, kind === "err" ? "⛔" : "⚠"), el("span", null, msg));
+  t.notices.appendChild(n);
+}
+
+function addTool(t, ev) {
+  t.tNone.remove();
+  const li = el("li", "run" + (ev.parent ? " sub" : ""));
+  li.append(el("span", "node"));
+  const d = el("details");
+  const s = el("summary");
   const name = ev.name === "Agent" && ev.input && ev.input.subagent_type ? "Agent → " + ev.input.subagent_type : ev.name;
-  li.querySelector(".name").textContent = name;
-  li.querySelector(".input").textContent = "vstup: " + JSON.stringify(ev.input, null, 2);
-  const parentLi = ev.parent && toolItems.get(ev.parent);
-  if (parentLi) {  // nástroje specialisty pod voláním Agent
+  s.append(el("span", "tname", name), el("span", "arg", shortArg(ev.input)));
+  const input = el("pre", null, "vstup: " + JSON.stringify(ev.input, null, 2));
+  const out = el("pre", null, "čekám na výsledek…");
+  d.append(s, input, out); li.append(d);
+  const parentLi = ev.parent && t.items.get(ev.parent);
+  if (parentLi) {
     let after = parentLi;
     while (after.nextElementSibling && after.nextElementSibling.classList.contains("sub")) after = after.nextElementSibling;
     after.after(li);
-  } else toolsList.appendChild(li);
-  toolItems.set(ev.id, li);
+  } else t.timeline.appendChild(li);
+  t.items.set(ev.id, li);
+  t.tCount.textContent = t.items.size;
 }
-
-function toolResult(ev) {
-  const li = toolItems.get(ev.id);
+function toolResult(t, ev) {
+  const li = t.items.get(ev.id);
   if (!li) return;
-  const st = li.querySelector(".st");
-  st.textContent = ev.ok ? "✓" : "✗";
-  st.className = "st " + (ev.ok ? "ok" : "fail");
-  li.querySelector(".out").textContent = (ev.ok ? "výsledek: " : "chyba: ") + (ev.summary || "");
+  li.classList.remove("run"); li.classList.add(ev.ok ? "ok" : "fail");
+  li.querySelector("pre:last-child").textContent = (ev.ok ? "výsledek: " : "chyba: ") + (ev.summary || "");
 }
-
-function showOrders(data) {
+const STATUS_CLASS = { "přijata": "s-prijata", "zaplacena": "s-zaplacena", "odeslána": "s-odeslana",
+                       "doručena": "s-dorucena", "zrušena": "s-zrusena", "vrácena": "s-vracena" };
+function showOrders(t, data) {
   const orders = (data && data.orders) || [];
   if (!orders.length) return;
-  const tbody = $("orders");
+  const wrap = el("div", "block");
+  wrap.append(el("div", "block-title", "Objednávky · strukturovaný výstup"));
+  const table = el("table", "orders");
+  table.innerHTML = "<thead><tr><th>Číslo</th><th>Stav</th><th>Vytvořena</th><th>Položky</th><th>Celkem</th><th>Doprava</th></tr></thead>";
+  const tbody = el("tbody");
   for (const o of orders) {
-    const tr = document.createElement("tr");
-    const items = (o.items || []).map((i) => `${i.quantity}× ${i.sku} (${i.size}) ${i.unit_price} Kč`).join("\n");
-    const ship = [o.carrier, o.tracking_no].filter(Boolean).join(" · ");
-    for (const v of [o.order_id, o.status, o.created_at || "", items, o.total_czk != null ? o.total_czk + " Kč" : "", ship]) {
-      const td = el("td", v); td.style.whiteSpace = "pre-line"; tr.appendChild(td);
-    }
-    tbody.appendChild(tr);
+    const tr = el("tr");
+    tr.append(el("td", null, o.order_id));
+    const st = el("td"); st.append(el("span", "tag " + (STATUS_CLASS[o.status] || ""), o.status)); tr.append(st);
+    tr.append(el("td", null, o.created_at || "–"));
+    tr.append(el("td", "items", (o.items || []).map((i) => `${i.quantity}× ${i.sku} (${i.size}) · ${i.unit_price} Kč`).join("\n") || "–"));
+    tr.append(el("td", null, o.total_czk != null ? o.total_czk.toLocaleString("cs-CZ") + " Kč" : "–"));
+    tr.append(el("td", null, [o.carrier, o.tracking_no].filter(Boolean).join(" · ") || "–"));
+    tbody.append(tr);
   }
-  $("orders-box").classList.remove("hidden");
+  table.append(tbody); wrap.append(table); t.orders.append(wrap);
 }
+function stat(label, value) { const s = el("div", "stat"); s.append(el("span", null, label), el("b", null, value)); return s; }
 
-async function loadAudit() {
-  const list = $("audit");
-  if (!sessionId) { list.innerHTML = '<li class="none">bez záznamu</li>'; return; }
+async function loadAudit(t) {
+  if (!t.session) { t.aCount.textContent = "0"; t.auditList.append(el("li", "none", "Bez záznamu.")); return; }
   try {
-    const rows = await (await fetch("/api/audit?" + new URLSearchParams({ session_id: sessionId }))).json();
-    list.innerHTML = "";
-    if (!rows.length) { list.appendChild(el("li", "žádné záznamy (hook posílá na http://localhost:8000)", "none")); return; }
+    const rows = await (await fetch("/api/audit?" + new URLSearchParams({ session_id: t.session }))).json();
+    t.aCount.textContent = rows.length;
+    if (!rows.length) { t.auditList.append(el("li", null, "Žádné záznamy. Hook posílá na http://localhost:8000.")); return; }
     for (const r of rows) {
-      list.appendChild(el("li", `${r.ts.slice(11, 19)}  ${r.ok ? "✓" : "✗"}  ${r.tool}${r.agent ? "  (" + r.agent + ")" : ""}`));
+      const li = el("li");
+      li.append(el("span", null, r.ts.slice(11, 19) + "  "), el("span", r.ok ? "ok" : "fail", r.ok ? "✓ " : "✗ "),
+                el("span", null, r.tool + (r.agent ? "  · " + r.agent : "")));
+      t.auditList.append(li);
     }
-  } catch { list.innerHTML = '<li class="none">audit nejde načíst</li>'; }
+  } catch { t.aCount.textContent = "!"; t.auditList.append(el("li", null, "Audit nejde načíst.")); }
 }
 
-function finish(ev, button) {
-  finished = true;
-  if (source) source.close();
-  answer.classList.remove("cursor");
-  if (!answer.textContent) { answer.classList.add("empty"); answer.textContent = "(bez odpovědi)"; }
-  const parts = [];
-  if (ev && ev.duration_ms != null) parts.push("doba " + (ev.duration_ms / 1000).toFixed(1) + " s");
-  if (ev && ev.cost_usd != null) parts.push("cena $" + ev.cost_usd.toFixed(4));
-  if (ev && ev.num_turns != null) parts.push("kroků " + ev.num_turns);
-  $("meta").textContent = parts.join(" · ");
-  if (ev && ev.session_id) {
-    sessions[button] = ev.session_id; turns[button] = (turns[button] || 0) + 1;
-    $("convo-state").textContent = `Konverzace s tlačítkem ${button}: ${turns[button]}. dotaz, další dotaz na ni naváže`;
+function finish(t, ev, button) {
+  if (source) { source.close(); source = null; }
+  t.answer.classList.remove("typing");
+  if (!t.text) t.answer.innerHTML = '<p class="placeholder">(bez odpovědi)</p>';
+  if (!t.items.size) t.tNone.textContent = "Agent nepoužil žádný nástroj.";
+  const ok = ev && ev.ok;
+  t.status.className = "status " + (ok ? "ok" : "err");
+  t.status.textContent = ok ? "✓ hotovo" : "✗ chyba";
+  if (ev) {
+    if (ev.duration_ms != null) t.stats.append(stat("Doba", (ev.duration_ms / 1000).toFixed(1) + " s"));
+    if (ev.cost_usd != null) t.stats.append(stat("Cena", "$" + ev.cost_usd.toFixed(4)));
+    if (ev.num_turns != null) t.stats.append(stat("Kroků", ev.num_turns));
+    t.stats.append(stat("Nástrojů", (ev.tools || []).length));
+    if (ev.session_id) {
+      t.session = ev.session_id;
+      sessions[button] = ev.session_id;
+      turns[button] = (turns[button] || 0) + 1;
+    }
   }
+  if (!t.stats.children.length) t.stats.remove();
+  updateConvoState();
   setBusy(false);
-  loadAudit();
+  q.focus();
+  loadAudit(t);
 }
 
+/* ---------------- odeslání dotazu (SSE) ---------------- */
 function ask(button) {
-  const q = $("q").value.trim();
-  if (!q) { show(errorBox, "Napiš prosím dotaz."); return; }
+  const question = q.value.trim();
+  if (!question) { q.focus(); q.placeholder = "Nejdřív napiš dotaz…"; return; }
   if (source) source.close();
-  const label = buttons.find((b) => b.dataset.button === button).firstChild.textContent.trim();
-  reset(label); setBusy(true); finished = false;
+  lastButton = button;
+  buttons.forEach((b) => b.classList.toggle("active", b.dataset.button === button));
 
-  const params = { button, q };
-  if (sessions[button]) params.session = sessions[button];
+  const params = { button, q: question };
+  const resumed = Boolean(sessions[button]) && threadButton === button;
+  if (resumed) params.session = sessions[button];
+  else { delete sessions[button]; delete turns[button]; }
+
+  const t = createTurn(button, question, resumed);
+  setBusy(true);
+  q.value = ""; updateCounter();
+
+  let finished = false;
   source = new EventSource("/api/ask?" + new URLSearchParams(params));
   const on = (type, fn) => source.addEventListener(type, (e) => fn(JSON.parse(e.data)));
-  on("session", (ev) => { sessionId = ev.session_id; });
-  on("text", (ev) => { answer.textContent += ev.delta; });
-  on("tool", addTool);
-  on("tool_result", toolResult);
-  on("structured", (ev) => showOrders(ev.data));
-  on("warning", (ev) => show(warningBox, "⚠ " + ev.message));
-  on("app_error", (ev) => show(errorBox, "Chyba: " + ev.message));
-  on("done", (ev) => finish(ev, button));
+  let frame = 0;
+  on("session", (ev) => { t.session = ev.session_id; });
+  on("text", (ev) => {
+    t.text += ev.delta;
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; t.answer.innerHTML = markdown(t.text); });
+  });
+  on("tool", (ev) => addTool(t, ev));
+  on("tool_result", (ev) => toolResult(t, ev));
+  on("structured", (ev) => showOrders(t, ev.data));
+  on("warning", (ev) => addNotice(t, "warn", ev.message));
+  on("app_error", (ev) => addNotice(t, "err", ev.message));
+  on("done", (ev) => {
+    finished = true;
+    if (frame) cancelAnimationFrame(frame);
+    if (t.text) t.answer.innerHTML = markdown(t.text);
+    finish(t, ev, button);
+  });
   source.onerror = () => {
     if (finished) return;
-    show(errorBox, "Spojení se serverem se přerušilo. Běží backend (uv run uvicorn app.main:app)?");
-    finish(null, button);
+    finished = true;
+    addNotice(t, "err", "Spojení se serverem se přerušilo. Běží backend (uv run uvicorn app.main:app)?");
+    finish(t, null, button);
   };
 }
+
+/* ---------------- ovládání ---------------- */
+function updateCounter() { $("counter").textContent = `${q.value.length} / 2000`; }
+q.addEventListener("input", updateCounter);
+q.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!buttons[0].disabled) ask(lastButton); }
+});
+document.querySelectorAll("#examples .chip").forEach((c) =>
+  c.addEventListener("click", () => { q.value = c.textContent; updateCounter(); q.focus(); }));
+buttons.forEach((b) => b.addEventListener("click", () => ask(b.dataset.button)));
+$("new-convo").addEventListener("click", newConversation);
+updateConvoState();
 </script>
 </body>
 </html>

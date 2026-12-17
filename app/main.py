@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 
-from app import runner
+from app import catalog, runner
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")  # ANTHROPIC_API_KEY jen z .env / prostředí, nikdy z kódu
@@ -42,6 +42,12 @@ def sse(event: dict) -> str:
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(ROOT / "app" / "static" / "index.html")
+
+
+@app.get("/api/products")
+def products() -> list[dict]:
+    # Výloha e-shopu: jen čte catalog/*.md, agenti si katalog čtou sami svými nástroji
+    return catalog.load_products()
 
 
 @app.get("/api/agents")

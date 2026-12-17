@@ -209,6 +209,15 @@ def test_index_page():
     assert page.text.count('class="agent-btn"') == 4
 
 
+def test_products_endpoint_reads_catalog():
+    products = TestClient(main.app).get("/api/products").json()
+    assert len(products) == 29
+    bunda = next(p for p in products if p["sku"] == "PS-BUNDA-ZIMA")
+    assert bunda["price_czk"] == 4490 and bunda["group"] == "Volný čas"
+    assert {"size": "M", "stock": 0} in bunda["sizes"]  # M je vyprodaná
+    assert {p["group"] for p in products} == {"Fotbal", "Volný čas", "Doplňky"}
+
+
 def test_sse_endpoint_streams_events():
     FakeClient.messages = [delta("Ahoj"), result_msg()]
     with TestClient(main.app) as client:

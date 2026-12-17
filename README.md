@@ -144,6 +144,10 @@ ClaudeAgentOptions(
 - Streaming: [app/main.py](app/main.py) posílá Server-Sent Events (`text`, `tool`, `tool_result`, `warning`,
   `app_error`, `done`). Stránka [app/static/index.html](app/static/index.html) je čte přes `EventSource`
   a pod odpovědí ukazuje volané nástroje (✓ / ✗, vstup a výsledek), dobu, cenu a počet kroků.
+- Stránka vypadá jako e-shop: vlevo výloha s produkty (filtr, hledání, řazení), vpravo panel
+  „Zákaznická podpora“ se čtyřmi tlačítky agentů. Výlohu plní `GET /api/products` z [app/catalog.py](app/catalog.py).
+  Ten jen čte `catalog/*.md` a s agenty nijak nesouvisí. Agenti si katalog čtou sami svými nástroji.
+  Tlačítka „Zeptat se“ a „Napsat popis“ na kartě produktu jen předvyplní dotaz, odeslání je vždy na uživateli.
 
 ## MCP server `orders`
 
@@ -244,7 +248,7 @@ Server při chybě nespadne: všechny výjimky převádí na událost `app_error
 ### Automatické testy
 
 ```bash
-uv run pytest            # 55 testů bez volání modelu: MCP server, hooky, backend, SSE, audit, data, scénář 6
+uv run pytest            # 56 testů bez volání modelu: MCP server, hooky, backend, SSE, audit, data, scénář 6
 uv run pytest -m live    # scénáře 1–6 + 4 bonusy se skutečným modelem (haiku, API klíč, celkem řádově desítky centů)
 ```
 
@@ -267,7 +271,7 @@ uv run pytest -m live    # scénáře 1–6 + 4 bonusy se skutečným modelem (h
 mcp_server/          orders_server.py (FastMCP + SQLite)
 scripts/seed_data.py testovací data
 catalog/             katalog produktů (výstup skriptu)
-app/                 main.py (FastAPI + SSE + audit), runner.py (SDK), static/index.html
+app/                 main.py (FastAPI + SSE + audit), runner.py (SDK), catalog.py (výloha), static/index.html
 tests/               unit testy a scénáře
 out/, logs/, data/   vznikají za běhu (v .gitignore)
 ```

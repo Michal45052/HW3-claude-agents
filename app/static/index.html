@@ -3,331 +3,381 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panenka Sport · Ročník 76 – zákaznická podpora</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f3d2f'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23f5efe3' font-family='Georgia'%3EPS%3C/text%3E%3C/svg%3E">
+<title>Panenka Sport – fotbal a retro oblečení</title>
 <style>
-  /* Ročník 76: barvy reprezentace (červená, bílá, modrá), stadionová tabule, trávník, dresy */
   :root {
-    --red: #c8102e; --red-d: #9e0c24; --blue: #0b3c7d; --blue-d: #072a59; --white: #ffffff;
-    --paper: #f2ead8; --paper-2: #e9dfc8; --ink: #161a20; --ink-2: #3d434c; --muted: #7c7466; --line: #ddd2bb;
-    --pitch: #2f7d3b; --pitch-2: #2a7135; --chalk: rgba(255,255,255,.55);
-    --board: #15191f; --board-2: #1e242c; --lamp: #ffcd3c; --keeper: #1f8a4c;
-    --ok: #1f8a4c; --err: #c8102e; --err-bg: #fdecee; --warn-bg: #fff5d9;
-    --radius: 12px; --shadow: 0 2px 0 rgba(22,26,32,.08), 0 10px 28px rgba(22,26,32,.10);
-    --retro: "Cooper Black", "Cooper Std", "Rockwell Extra Bold", Rockwell, "Arial Black", Georgia, serif;
-    --slab: Rockwell, "Rockwell Nova", "Roboto Slab", Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #f5f4f0; --surface: #fff; --soft: #faf9f6;
+    --ink: #111214; --ink-2: #3b3d42; --muted: #75777d; --line: #e8e5de; --line-2: #d8d4cb;
+    --red: #c8102e; --red-d: #a10c24; --navy: #0b2a5b; --navy-2: #12397a; --green: #1f7a4c; --gray: #59606d;
+    --ok: #1f7a4c; --err: #b3122e; --err-bg: #fdecee; --warn-bg: #fff6dd;
+    --radius: 14px;
+    --shadow-sm: 0 1px 2px rgba(17,18,20,.06);
+    --shadow: 0 10px 30px rgba(17,18,20,.10);
+    --display: "Bahnschrift", "DIN Alternate", "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
     --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-    --lampfont: "Consolas", "Lucida Console", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body { color: var(--ink); font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
-         background:
-           radial-gradient(circle at 20% 0%, rgba(255,255,255,.55), transparent 40%),
-           repeating-linear-gradient(45deg, rgba(0,0,0,.012) 0 2px, transparent 2px 6px),
-           var(--paper); }
-  button { font: inherit; }
-  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 2px; }
+  body { background: var(--bg); color: var(--ink); font: 14.5px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+  svg { display: block; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-  /* ---------- stadionová tabule ---------- */
-  .scoreboard { background: linear-gradient(180deg, var(--board-2), var(--board)); color: #f4f1e8;
-                border-bottom: 4px solid #0d1014; position: relative; }
-  .scoreboard::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px;
-                        background: linear-gradient(90deg, var(--white) 0 33.3%, var(--red) 33.3% 66.6%, var(--blue) 66.6%); }
-  .board-inner { max-width: 1240px; margin: 0 auto; padding: 12px 24px 9px; display: flex; align-items: center; gap: 16px; }
-  .crest { width: 44px; height: 44px; flex: none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
-  .brand { display: flex; flex-direction: column; line-height: 1.05; }
-  .brand b { font: 400 24px/1 var(--retro); letter-spacing: .02em; color: #fff; }
-  .brand b em { font-style: normal; color: var(--lamp); }
-  .brand span { font: italic 13px/1.4 var(--slab); color: #c9c3b4; margin-top: 4px; }
-  .board-inner .spacer { flex: 1; }
-  .lamps { display: flex; gap: 10px; align-items: stretch; }
-  .lamp { background: #0b0e12; border: 1px solid #2a313b; border-radius: 6px; padding: 4px 12px; text-align: center;
-          box-shadow: inset 0 0 12px rgba(0,0,0,.8); }
-  .lamp small { display: block; font: 600 9.5px/1.3 var(--sans); letter-spacing: .14em; color: #8d8a80; text-transform: uppercase; }
-  .lamp b { font: 700 18px/1.15 var(--lampfont); color: var(--lamp); letter-spacing: .12em;
-            text-shadow: 0 0 6px rgba(255,205,60,.65), 0 0 14px rgba(255,205,60,.3); }
-  @media (max-width: 720px) { .lamps .lamp:not(:first-child) { display: none; } }
-  .kitband { height: 7px; background: linear-gradient(180deg, var(--white) 0 30%, var(--red) 30% 65%, var(--blue) 65%); }
+  /* ---------- horní lišty ---------- */
+  .notice-bar { background: var(--ink); color: #d9d7d0; font-size: 12px; text-align: center; padding: 6px 16px; letter-spacing: .02em; }
+  .notice-bar b { color: #fff; font-weight: 600; }
+  .site { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .site-in { display: flex; align-items: center; gap: 28px; padding: 0 28px; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); flex: none; }
+  .mark { width: 36px; height: 36px; border-radius: 10px; background: var(--red); display: grid; place-items: center;
+          box-shadow: inset 0 -4px 0 var(--navy); }
+  .mark svg { width: 22px; height: 22px; }
+  .wordmark { display: flex; flex-direction: column; line-height: 1; }
+  .wordmark b { font: 700 20px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+  .wordmark span { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-style: italic; }
+  nav.cats { display: flex; gap: 4px; }
+  nav.cats button { border: 0; background: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--ink-2); }
+  nav.cats button:hover { background: var(--bg); color: var(--ink); }
+  nav.cats button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--red); border-radius: 0; }
+  .search { flex: 1; max-width: 380px; margin-left: auto; position: relative; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); }
+  .search input { width: 100%; height: 40px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--soft);
+                  padding: 0 14px 0 38px; outline: none; transition: border-color .15s, background .15s; }
+  .search input:focus { border-color: var(--ink); background: #fff; }
+  .online { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); flex: none; }
+  .online i { width: 8px; height: 8px; border-radius: 50%; background: #22a35a; box-shadow: 0 0 0 3px rgba(34,163,90,.18); }
 
-  /* ---------- layout ---------- */
-  .layout { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; display: grid;
-            grid-template-columns: 410px 1fr; gap: 28px; align-items: start; }
-  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .composer { position: static !important; } }
-  /* desktop: celá aplikace na jednu obrazovku, posouvá se jen konverzace (a případně levý panel uvnitř) */
-  @media (min-width: 981px) {
+  /* ---------- rozložení ---------- */
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 460px; }
+  .shop { padding: 24px 28px 28px; }
+  .assistant { background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+  @media (min-width: 1100px) {
     body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    .layout { flex: 1; min-height: 0; width: 100%; padding: 16px 24px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
-    .composer { position: relative; top: 0; overflow-y: auto; scrollbar-width: thin; }
-    .panel { min-height: 0; display: flex; flex-direction: column; }
-    .thread { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+    .app { flex: 1; min-height: 0; }
+    .shop, #thread { overflow-y: auto; scrollbar-width: thin; }
+    .assistant { min-height: 0; }
   }
-  .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  @media (max-width: 1099px) {
+    .app { grid-template-columns: 1fr; }
+    .assistant { border-left: 0; border-top: 1px solid var(--line); height: 88vh; }
+    nav.cats, .online { display: none; }
+  }
 
-  /* ---------- levý sloupec: bílý dres s výstřihem do V ---------- */
-  .composer { position: sticky; top: 20px; padding: 28px 20px 16px; overflow: hidden; }
-  .composer::before { content: ""; position: absolute; top: 0; left: 50%; width: 120px; height: 26px; transform: translateX(-50%);
-                      background: var(--blue); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-  .composer::after { content: ""; position: absolute; top: 0; left: 50%; width: 92px; height: 19px; transform: translateX(-50%);
-                     background: var(--red); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-  .kicker { font: 700 11px/1 var(--sans); letter-spacing: .2em; color: var(--red); text-transform: uppercase; }
-  .composer h1 { font: 400 22px/1.15 var(--retro); margin: 5px 0 3px; color: var(--blue-d); }
-  .composer .lead { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.45; }
-  .field { position: relative; }
-  textarea { width: 100%; min-height: 80px; height: 80px; resize: vertical; padding: 14px 14px 26px; border-radius: 10px;
-             border: 2px solid var(--line); background: #fffdf7; color: var(--ink); font: inherit; line-height: 1.5;
-             transition: border-color .15s, box-shadow .15s; }
-  textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(11,60,125,.12); }
-  .counter { position: absolute; right: 12px; bottom: 9px; font: 11.5px var(--mono); color: var(--muted); }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  kbd { font: 11px var(--mono); background: var(--paper); border: 1px solid var(--line); border-bottom-width: 2px;
-        border-radius: 5px; padding: 0 5px; }
-  .section-label { display: flex; align-items: center; gap: 8px; font: 700 11px/1 var(--sans); letter-spacing: .16em;
-                   text-transform: uppercase; color: var(--ink-2); margin: 13px 0 8px; }
-  .section-label::after { content: ""; flex: 1; height: 2px;
-                          background: linear-gradient(90deg, var(--red) 0 33%, var(--white) 33% 40%, var(--blue) 40% 73%, transparent 73%); }
-  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip { border: 1px solid var(--line); background: #fffdf7; color: var(--ink-2); border-radius: 999px;
-          padding: 3px 10px; font-size: 12px; cursor: pointer; transition: all .15s; }
-  .chip:hover { border-color: var(--blue); color: var(--blue); background: #f2f6fc; }
+  /* ---------- banner ---------- */
+  .hero { position: relative; overflow: hidden; border-radius: 18px; background: var(--navy); color: #fff;
+          display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 210px; }
+  .hero::before { content: ""; position: absolute; inset: 0;
+                  background: radial-gradient(120% 140% at 100% 0%, var(--navy-2) 0%, transparent 60%); }
+  .hero-txt { position: relative; padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #ffd1d8; }
+  .hero h1 { margin: 8px 0 8px; font: 700 40px/1 var(--display); letter-spacing: .01em; text-transform: uppercase; }
+  .hero p { margin: 0 0 18px; color: #c9d3e6; max-width: 46ch; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+  .btn.light { background: #fff; color: var(--ink); }
+  .btn.light:hover { background: #f0efe9; }
+  .btn.outline { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55); }
+  .btn.outline:hover { box-shadow: inset 0 0 0 1.5px #fff; }
+  .hero-art { position: relative; }
+  .hero-art .stripes { position: absolute; inset: -20% -10% -20% 18%; transform: skewX(-18deg);
+                       background: linear-gradient(90deg, #fff 0 14%, transparent 14% 20%, var(--red) 20% 34%, transparent 34%); opacity: .95; }
+  .hero-art svg { position: absolute; right: 9%; top: 50%; transform: translateY(-50%) rotate(-6deg); width: 190px; height: 190px;
+                  filter: drop-shadow(0 18px 24px rgba(0,0,0,.35)); }
 
-  /* ---------- sestava: agenti jako dresy ---------- */
-  .agents { display: grid; gap: 6px; }
-  .agent-btn { --c: var(--red); display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 10px;
-               width: 100%; text-align: left; padding: 6px 10px 6px 6px; border-radius: 10px; border: 2px solid var(--line);
-               background: #fffdf7; color: var(--ink); cursor: pointer; position: relative;
-               transition: border-color .15s, box-shadow .15s, transform .08s; }
-  .agent-btn:hover { border-color: var(--c); transform: translateY(-1px); box-shadow: 0 6px 14px rgba(22,26,32,.08); }
-  .agent-btn:active { transform: translateY(1px); }
-  .agent-btn:disabled { opacity: .5; cursor: progress; transform: none; }
-  .agent-btn.active { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, #fffdf7); }
-  .agent-btn.active::after { content: "NA HŘIŠTI"; position: absolute; top: -9px; right: 10px; background: var(--c); color: #fff;
-                             font: 700 9px/1 var(--sans); letter-spacing: .14em; padding: 4px 6px; border-radius: 4px; }
-  .agent-btn[data-button="1"] { --c: var(--red); }
-  .agent-btn[data-button="2"] { --c: var(--blue); }
-  .agent-btn[data-button="3"] { --c: #6b7280; }
-  .agent-btn[data-button="4"] { --c: var(--keeper); }
-  .jersey { width: 32px; height: 32px; display: block; }
-  .agent-btn .t { display: flex; flex-direction: column; min-width: 0; }
-  .agent-btn .t b { font: 700 14px/1.25 var(--slab); }
-  .agent-btn .t small { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
-  .agent-btn .cap { align-self: center; font: 10.5px var(--mono); color: var(--c);
-                    background: color-mix(in srgb, var(--c) 9%, transparent); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
-  .agent-btn[data-button="3"] .cap { color: #4b5563; }
-  .convo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px;
-           padding-top: 10px; border-top: 2px dashed var(--line); font-size: 12.5px; color: var(--muted); }
-  .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink-2); border-radius: 8px; padding: 5px 10px;
-           cursor: pointer; font-size: 12.5px; }
-  .ghost:hover { border-color: var(--red); color: var(--red); }
+  /* ---------- výpis produktů ---------- */
+  .toolbar { display: flex; align-items: center; gap: 12px; margin: 26px 0 14px; flex-wrap: wrap; }
+  .toolbar h2 { margin: 0; font: 700 24px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+  .toolbar .count { color: var(--muted); font-size: 13px; }
+  .toolbar select { margin-left: auto; height: 36px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; padding: 0 12px; font-size: 13px; }
+  .subcats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .pill { border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .pill:hover { border-color: var(--ink); }
+  .pill.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 18px; }
+  .product { background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+             transition: box-shadow .2s, transform .2s; display: flex; flex-direction: column; }
+  .product:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .pimg { position: relative; aspect-ratio: 5 / 4; display: grid; place-items: center; overflow: hidden; }
+  .pimg svg.glyph { width: 66%; height: 66%; filter: drop-shadow(0 10px 10px rgba(0,0,0,.12)); transition: transform .3s; }
+  .product:hover .pimg svg.glyph { transform: scale(1.05) rotate(-2deg); }
+  .badge { position: absolute; top: 10px; left: 10px; background: #fff; color: var(--ink); font-size: 11px; font-weight: 700;
+           padding: 3px 8px; border-radius: 6px; box-shadow: var(--shadow-sm); }
+  .badge.low { background: var(--red); color: #fff; }
+  .actions { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; gap: 6px; opacity: 0; transform: translateY(8px);
+             transition: opacity .2s, transform .2s; }
+  .product:hover .actions, .product:focus-within .actions { opacity: 1; transform: none; }
+  @media (hover: none) { .actions { opacity: 1; transform: none; } }
+  .actions button { flex: 1; border: 0; border-radius: 999px; padding: 8px 6px; font-size: 12.5px; font-weight: 700;
+                    background: rgba(255,255,255,.96); color: var(--ink); box-shadow: var(--shadow-sm); }
+  .actions button:hover { background: var(--ink); color: #fff; }
+  .pinfo { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .pcat { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .pname { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+  .prow { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 6px; }
+  .price { font-weight: 800; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+  .psizes { font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
+  .psizes s { color: #b9b6ae; }
+  .grid-msg { grid-column: 1 / -1; padding: 40px; text-align: center; color: var(--muted); background: #fff; border-radius: var(--radius); border: 1px dashed var(--line-2); }
+  .shop-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px;
+               display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .shop-foot code { font: 11.5px var(--mono); }
 
-  /* ---------- pravý sloupec: trávník ---------- */
-  .panel { min-height: 560px; padding: 0; overflow: hidden; border: 4px solid #fff; outline: 1px solid var(--line);
-           background:
-             radial-gradient(circle at 50% 174px, transparent 60px, var(--chalk) 61px 63px, transparent 64px),
-             repeating-linear-gradient(180deg, var(--pitch) 0 64px, var(--pitch-2) 64px 128px); }
-  .panel.has-turns { background: repeating-linear-gradient(180deg, var(--pitch) 0 64px, var(--pitch-2) 64px 128px); }
-  .panel-head { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--board); color: #f4f1e8; }
-  .panel-head h2 { margin: 0; font: 400 17px/1.2 var(--retro); letter-spacing: .03em; }
-  .panel-head .sub { font: 12px var(--lampfont); color: var(--lamp); letter-spacing: .06em;
-                     text-shadow: 0 0 6px rgba(255,205,60,.45); }
-  .panel-head .live { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 700 10px/1 var(--sans);
-                      letter-spacing: .16em; color: #ff8a8a; }
-  .panel-head .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red);
-                              box-shadow: 0 0 8px var(--red); animation: blink 1.2s steps(1) infinite; }
-  .thread { padding: 22px; display: flex; flex-direction: column; gap: 22px; }
-  .thread > * { flex-shrink: 0; }
-  .empty { text-align: center; padding: 50px 24px 40px; color: #f3f6f1; }
-  .empty .ball { width: 72px; height: 72px; margin: 0 auto 14px; display: block; animation: bounce 1.6s ease-in-out infinite;
-                 filter: drop-shadow(0 8px 6px rgba(0,0,0,.25)); }
-  @keyframes bounce { 50% { transform: translateY(-10px) rotate(20deg); } }
-  .empty h3 { margin: 34px 0 6px; font: 400 24px var(--retro); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
-  .empty p { margin: 0 auto; max-width: 430px; font-size: 13.5px; color: #e5efe3; }
+  /* ---------- panel zákaznické podpory ---------- */
+  .as-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .as-head .av { width: 38px; height: 38px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+  .as-head .av svg { width: 20px; height: 20px; }
+  .as-title b { display: block; font-size: 15.5px; }
+  .as-title span { font-size: 12.5px; color: var(--muted); }
+  .ghost { margin-left: auto; border: 1px solid var(--line-2); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+  .ghost:hover { border-color: var(--ink); color: var(--ink); }
+  .pick { padding: 12px 18px 14px; border-bottom: 1px solid var(--line); }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .label span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .agent-btn { --c: var(--red); display: grid; grid-template-columns: 32px 1fr; gap: 9px; align-items: center; text-align: left;
+               padding: 8px 10px 8px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; position: relative;
+               transition: border-color .15s, background .15s, box-shadow .15s; }
+  .agent-btn:hover { border-color: var(--c); }
+  .agent-btn.active { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, #fff); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 14%, transparent); }
+  .agent-btn:disabled { opacity: .55; cursor: progress; }
+  .agent-btn[data-button="1"], .a[data-button="1"], .to[data-button="1"], .ex[data-button="1"] { --c: var(--red); }
+  .agent-btn[data-button="2"], .a[data-button="2"], .to[data-button="2"], .ex[data-button="2"] { --c: var(--navy-2); }
+  .agent-btn[data-button="3"], .a[data-button="3"], .to[data-button="3"], .ex[data-button="3"] { --c: var(--gray); }
+  .agent-btn[data-button="4"], .a[data-button="4"], .to[data-button="4"], .ex[data-button="4"] { --c: var(--green); }
+  .ico { width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: #fff; display: grid; place-items: center; }
+  .ico svg { width: 17px; height: 17px; }
+  .agent-btn .t { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+  .agent-btn .t b { font-size: 13.5px; }
+  .agent-btn .t small { font: 11px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .q { align-self: flex-end; max-width: 80%; background: var(--blue); color: #fff; padding: 10px 14px;
-       border-radius: 14px 14px 4px 14px; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 4px 10px rgba(0,0,0,.18);
-       border-left: 4px solid var(--red); }
-  .a { --c: var(--red); border-radius: 12px; background: #fff; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
-  .a[data-button="2"] { --c: var(--blue); } .a[data-button="3"] { --c: #6b7280; } .a[data-button="4"] { --c: var(--keeper); }
-  .a-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line);
-            border-top: 5px solid var(--c); background: #fffdf7; }
-  .a-head .jersey { width: 30px; height: 30px; }
-  .a-head b { font: 700 14px var(--slab); }
+  #thread { flex: 1; min-height: 0; padding: 16px 18px; background: var(--soft); display: flex; flex-direction: column; gap: 14px; }
+  #thread > * { flex-shrink: 0; }
+  .empty { margin: auto 0; text-align: center; padding: 4px; }
+  .empty .hi { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
+  .empty .hi svg { width: 30px; height: 30px; }
+  .empty h3 { margin: 0 0 4px; font-size: 17px; }
+  .empty p { margin: 0 auto 12px; color: var(--muted); font-size: 13.5px; max-width: 34ch; }
+  .examples { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .ex { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 12px; font-size: 13px; text-align: left; }
+  .ex:hover { border-color: var(--ink); }
+  .ex i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
+  .ex span { flex: 1; }
+  .ex em { font-style: normal; font-size: 11.5px; color: var(--muted); }
+
+  .q { align-self: flex-end; max-width: 86%; background: var(--ink); color: #fff; padding: 9px 13px; border-radius: 16px 16px 4px 16px;
+       white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+  .a { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .a-head { display: flex; align-items: center; gap: 9px; padding: 10px 14px 6px; }
+  .a-head .ico { width: 26px; height: 26px; } .a-head .ico svg { width: 14px; height: 14px; }
+  .a-head b { font-size: 13.5px; }
   .a-head code { font: 11.5px var(--mono); color: var(--muted); }
+  .resumed { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--ink-2); }
   .status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .status.ok { color: var(--ok); font-weight: 600; } .status.err { color: var(--err); font-weight: 600; }
-  .spin-ball { width: 16px; height: 16px; animation: spin 1s linear infinite; }
+  .spinner { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--c); animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .resumed { font: 700 10px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px;
-             background: var(--paper); color: var(--ink-2); }
-
-  .answer { padding: 14px 18px 4px; overflow-wrap: anywhere; }
-  .answer.typing > :last-child::after { content: ""; display: inline-block; width: 7px; height: 1em; margin-left: 2px;
-                                        vertical-align: -2px; background: var(--c); animation: blink 1s steps(1) infinite; }
-  .answer .placeholder { color: var(--muted); font-style: italic; }
+  .answer { padding: 4px 14px 6px; overflow-wrap: anywhere; font-size: 14px; }
+  .answer.typing > :last-child::after { content: ""; display: inline-block; width: 6px; height: 1em; margin-left: 2px; vertical-align: -2px;
+                                        background: var(--c); animation: blink 1s steps(1) infinite; }
+  .answer .placeholder { color: var(--muted); }
   @keyframes blink { 50% { opacity: 0; } }
-  .md p { margin: 0 0 10px; } .md ul, .md ol { margin: 0 0 10px; padding-left: 22px; } .md li { margin: 2px 0; }
-  .md li::marker { color: var(--red); }
-  .md h1, .md h2, .md h3, .md h4 { font-family: var(--slab); margin: 14px 0 6px; line-height: 1.25; color: var(--blue-d); }
-  .md h1 { font-size: 20px; } .md h2 { font-size: 17px; } .md h3, .md h4 { font-size: 15px; }
-  .md strong { color: var(--ink); }
-  .md code { font: 12.5px var(--mono); background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
-  .md hr { border: 0; height: 3px; margin: 12px 0; background: linear-gradient(90deg, var(--red) 0 33%, #eee 33% 66%, var(--blue) 66%); }
-  .md blockquote { margin: 0 0 10px; padding-left: 12px; border-left: 3px solid var(--blue); color: var(--ink-2); }
+  .md p { margin: 0 0 9px; } .md ul, .md ol { margin: 0 0 9px; padding-left: 20px; } .md li { margin: 2px 0; }
+  .md li::marker { color: var(--c); }
+  .md h1, .md h2, .md h3, .md h4 { margin: 12px 0 6px; line-height: 1.3; }
+  .md h1 { font-size: 17px; } .md h2 { font-size: 15.5px; } .md h3, .md h4 { font-size: 14.5px; }
+  .md code { font: 12.5px var(--mono); background: var(--bg); border-radius: 5px; padding: 0 4px; }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+  .md blockquote { margin: 0 0 9px; padding-left: 12px; border-left: 3px solid var(--line-2); color: var(--ink-2); }
 
-  .notice { margin: 8px 18px; padding: 10px 12px; border-radius: 8px; font-size: 13.5px; display: flex; gap: 8px; }
-  .notice.err { background: var(--err-bg); color: var(--err); border: 1px solid #f3c2c9; }
-  .notice.warn { background: var(--warn-bg); color: #7a5a10; border: 1px solid #f0dca5; }
-  .notice .card-icon { width: 14px; height: 19px; border-radius: 2px; flex: none; margin-top: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .notice { margin: 6px 14px; padding: 9px 12px; border-radius: 10px; font-size: 13px; display: flex; gap: 8px; }
+  .notice.err { background: var(--err-bg); color: var(--err); }
+  .notice.warn { background: var(--warn-bg); color: #7a5a10; }
 
-  .block { margin: 6px 18px 12px; }
-  .block-title { font: 700 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin: 12px 0 8px; }
-  .orders { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; border: 1px solid var(--line);
-            border-radius: 8px; overflow: hidden; }
-  .orders th { background: var(--board); color: #e9e5da; text-align: left; font: 700 11px/1.2 var(--sans); letter-spacing: .08em;
-               text-transform: uppercase; }
-  .orders th, .orders td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .orders tbody tr:nth-child(even) td { background: #fbf8f1; }
-  .orders tr:last-child td { border-bottom: 0; }
-  .orders td.items { white-space: pre-line; font-size: 12.5px; }
-  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #eef0f2; color: var(--ink-2); }
-  .tag.s-odeslana { background: #e4edf9; color: var(--blue); } .tag.s-dorucena { background: #e2f3e8; color: var(--ok); }
+  .block { margin: 4px 14px 10px; display: grid; gap: 8px; }
+  .block-title { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .ocard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .ocard-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--soft); border-bottom: 1px solid var(--line); }
+  .ocard-h b { font-variant-numeric: tabular-nums; }
+  .ocard dl { margin: 0; padding: 8px 12px; display: grid; grid-template-columns: 82px 1fr; gap: 4px 10px; font-size: 13px; }
+  .ocard dt { color: var(--muted); } .ocard dd { margin: 0; white-space: pre-line; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #eef0f2; color: var(--ink-2); }
+  .tag.s-odeslana { background: #e4edf9; color: var(--navy-2); } .tag.s-dorucena { background: #e2f3e8; color: var(--ok); }
   .tag.s-zrusena, .tag.s-vracena { background: var(--err-bg); color: var(--err); }
-  .tag.s-zaplacena { background: #fff2cc; color: #85600a; } .tag.s-prijata { background: #eef0f2; color: var(--ink-2); }
+  .tag.s-zaplacena { background: #fff2cc; color: #85600a; }
 
   details.fold { border-top: 1px solid var(--line); }
-  details.fold > summary { list-style: none; cursor: pointer; padding: 10px 18px; font-size: 12.5px; color: var(--ink-2);
-                           display: flex; align-items: center; gap: 8px; user-select: none; font-weight: 600; }
+  details.fold > summary { list-style: none; cursor: pointer; padding: 9px 14px; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+                           display: flex; align-items: center; gap: 8px; user-select: none; }
   details.fold > summary::-webkit-details-marker { display: none; }
-  details.fold > summary::before { content: "▸"; color: var(--red); transition: transform .15s; }
-  details.fold[open] > summary::before { transform: rotate(90deg); }
-  details.fold > summary .count { background: var(--board); color: var(--lamp); border-radius: 4px; padding: 0 7px;
-                                  font: 700 11.5px/1.6 var(--lampfont); }
-  .timeline { list-style: none; margin: 0; padding: 0 18px 12px; }
-  .timeline > li { position: relative; padding: 0 0 0 22px; }
-  .timeline > li::before { content: ""; position: absolute; left: 6px; top: 22px; bottom: -2px; width: 0;
-                           border-left: 2px dotted var(--line); }
+  details.fold > summary::after { content: ""; width: 7px; height: 7px; margin-left: auto; border-right: 1.5px solid var(--muted);
+                                  border-bottom: 1.5px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; }
+  details.fold[open] > summary::after { transform: rotate(45deg); }
+  .count { background: var(--bg); color: var(--ink-2); border-radius: 999px; padding: 0 8px; font-size: 11.5px; font-weight: 700; }
+  .timeline { list-style: none; margin: 0; padding: 0 14px 10px; }
+  .timeline > li { position: relative; padding-left: 20px; }
+  .timeline > li::before { content: ""; position: absolute; left: 5px; top: 20px; bottom: -2px; border-left: 1.5px solid var(--line); }
   .timeline > li:last-child::before { display: none; }
-  .timeline > li.sub { margin-left: 22px; }
-  .timeline .node { position: absolute; left: 0; top: 9px; width: 14px; height: 14px; border-radius: 50%;
-                    border: 2px solid var(--line); background: #fff; }
+  .timeline > li.sub { margin-left: 20px; }
+  .timeline .node { position: absolute; left: 0; top: 8px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-2); background: #fff; }
   .timeline li.ok > .node { border-color: var(--ok); background: var(--ok); }
-  .timeline li.fail > .node { border-color: var(--err); background: var(--err); border-radius: 2px; width: 11px; height: 15px; left: 1px; top: 8px; }
+  .timeline li.fail > .node { border-color: var(--err); background: var(--err); }
   .timeline li.run > .node { border-color: var(--c); animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); } }
-  .timeline details > summary { list-style: none; cursor: pointer; padding: 5px 0; font: 13px var(--mono); color: var(--ink);
-                                display: flex; gap: 8px; align-items: baseline; }
+  .timeline details > summary { list-style: none; cursor: pointer; padding: 4px 0; font: 12.5px var(--mono); display: flex; gap: 8px; align-items: baseline; }
   .timeline details > summary::-webkit-details-marker { display: none; }
-  .timeline .arg { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46ch; }
+  .timeline .arg { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30ch; }
   .timeline li.fail .tname { color: var(--err); }
-  .timeline pre { margin: 2px 0 8px; padding: 8px 10px; background: #fbf8f1; border: 1px solid var(--line);
-                  border-radius: 8px; font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
-  .none { color: var(--muted); font-style: italic; font-size: 13px; padding: 0 18px 12px; }
-
-  /* výsledková tabule */
+  .timeline pre { margin: 2px 0 8px; padding: 8px 10px; background: var(--soft); border: 1px solid var(--line); border-radius: 8px;
+                  font: 11.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
+  .none { color: var(--muted); font-size: 12.5px; padding: 0 14px 10px; }
+  .stats { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 14px 10px; }
   .stats:empty { display: none; }
-  .stats { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; background: var(--board); }
-  .stat { background: #0b0e12; border: 1px solid #2a313b; border-radius: 6px; padding: 5px 12px; min-width: 88px;
-          box-shadow: inset 0 0 10px rgba(0,0,0,.8); }
-  .stat span { display: block; font: 600 9.5px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #8d8a80; }
-  .stat b { font: 700 16px/1.25 var(--lampfont); color: var(--lamp); letter-spacing: .06em; font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 6px rgba(255,205,60,.55); }
-  .audit { list-style: none; margin: 0; padding: 0 18px 12px; font: 12.5px/1.7 var(--mono); color: var(--ink-2); }
+  .stat { background: var(--bg); border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); }
+  .stat b { color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 3px; }
+  .audit { list-style: none; margin: 0; padding: 0 14px 10px; font: 12px/1.7 var(--mono); color: var(--ink-2); }
   .audit .ok { color: var(--ok); } .audit .fail { color: var(--err); }
 
-  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: 12px;
-           display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .composer { padding: 12px 18px 14px; border-top: 1px solid var(--line); background: #fff; }
+  .box { border: 1.5px solid var(--line-2); border-radius: 16px; padding: 10px 10px 8px 14px; transition: border-color .15s, box-shadow .15s; }
+  .box:focus-within { border-color: var(--ink); }
+  .box.flash { box-shadow: 0 0 0 4px rgba(200,16,46,.18); border-color: var(--red); }
+  textarea:focus-visible { outline: none; }
+  textarea { width: 100%; border: 0; outline: none; resize: none; background: transparent; min-height: 44px; max-height: 140px; line-height: 1.5; padding: 0; display: block; }
+  .box-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .to { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); background: var(--bg); border-radius: 999px; padding: 3px 10px 3px 8px; }
+  .to i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .counter { margin-left: auto; font: 11.5px var(--mono); color: var(--muted); }
+  .send { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+  .send:hover { background: var(--red); }
+  .send:disabled { opacity: .4; cursor: progress; }
+  .send svg { width: 17px; height: 17px; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 7px; text-align: center; }
+  kbd { font: 10.5px var(--mono); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--soft); }
 </style>
 </head>
 <body>
-<header class="scoreboard">
-  <div class="board-inner">
-    <span class="crest"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="bc0"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="#fff"/><g clip-path="url(#bc0)" fill="#161a20"><polygon points="32.0,22.0 41.5,28.9 37.9,40.1 26.1,40.1 22.5,28.9"/><polygon points="45.8,13.0 42.4,2.4 51.4,-4.2 60.4,2.4 57.0,13.0"/><polygon points="54.3,39.3 63.4,32.7 72.4,39.3 69.0,49.9 57.8,49.9"/><polygon points="32.0,55.5 41.0,62.1 37.6,72.7 26.4,72.7 23.0,62.1"/><polygon points="9.7,39.3 6.2,49.9 -5.0,49.9 -8.4,39.3 0.6,32.7"/><polygon points="18.2,13.0 7.0,13.0 3.6,2.4 12.6,-4.2 21.6,2.4"/></g><g stroke="#161a20" stroke-width="1.8" stroke-linecap="round" fill="none" clip-path="url(#bc0)"><line x1="32.0" y1="22.0" x2="32.0" y2="11.0"/><line x1="41.5" y1="28.9" x2="52.0" y2="25.5"/><line x1="37.9" y1="40.1" x2="44.3" y2="49.0"/><line x1="26.1" y1="40.1" x2="19.7" y2="49.0"/><line x1="22.5" y1="28.9" x2="12.0" y2="25.5"/><line x1="57.0" y1="13.0" x2="32.0" y2="11.0"/><line x1="42.4" y1="2.4" x2="52.0" y2="25.5"/><line x1="57.8" y1="49.9" x2="52.0" y2="25.5"/><line x1="63.4" y1="32.7" x2="44.3" y2="49.0"/><line x1="23.0" y1="62.1" x2="44.3" y2="49.0"/><line x1="41.0" y1="62.1" x2="19.7" y2="49.0"/><line x1="0.6" y1="32.7" x2="19.7" y2="49.0"/><line x1="6.2" y1="49.9" x2="12.0" y2="25.5"/><line x1="21.6" y1="2.4" x2="12.0" y2="25.5"/><line x1="7.0" y1="13.0" x2="32.0" y2="11.0"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#161a20" stroke-width="3"/></svg></span>
-    <div class="brand"><b>PANENKA <em>SPORT</em></b><span>chce to cit, ne sílu</span></div>
-    <div class="spacer"></div>
-    <div class="lamps" aria-label="Informace">
-      <div class="lamp"><small>Agenti</small><b>4</b></div>
-      <div class="lamp"><small>Model</small><b>HAIKU</b></div>
-    </div>
+<div class="notice-bar">Ukázkový e-shop pro domácí úkol · <b>všechna data jsou smyšlená</b> · zákaznickou podporu obsluhují AI agenti (Claude Agent SDK)</div>
+<header class="site">
+  <div class="site-in">
+    <a class="logo" href="/" aria-label="Panenka Sport">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.5 4.5H9.7l-1.5-4.5z" fill="#fff" stroke="none"/><path d="M12 3v4.5M15.8 10.3l4.6-1.6M14.3 14.8l2.8 3.9M9.7 14.8l-2.8 3.9M8.2 10.3 3.6 8.7" stroke-width="1.5"/></svg></span>
+      <span class="wordmark"><b>Panenka Sport</b><span>chce to cit, ne sílu</span></span>
+    </a>
+    <nav class="cats" id="groups" aria-label="Kategorie">
+      <button type="button" data-group="" class="on">Vše</button>
+      <button type="button" data-group="Fotbal">Fotbal</button>
+      <button type="button" data-group="Volný čas">Volný čas</button>
+      <button type="button" data-group="Doplňky">Doplňky</button>
+    </nav>
+    <label class="search">
+      <span class="sr">Hledat v katalogu</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Hledat dres, bundu, kopačky…" autocomplete="off">
+    </label>
+    <span class="online"><i></i>Podpora online</span>
   </div>
 </header>
-<div class="kitband" aria-hidden="true"></div>
 
-<main class="layout">
-  <!-- ======================= levý sloupec: dotaz a agenti ======================= -->
-  <section class="card composer" aria-labelledby="ask-title">
-    <div class="kicker">Výkop</div>
-    <h1 id="ask-title">S čím můžeme pomoct?</h1>
-    <p class="lead">Napiš dotaz a klikni na agenta, který ho má vyřešit.</p>
-
-    <form id="form" onsubmit="return false">
-      <div class="field">
-        <label for="q" class="sr">Dotaz</label>
-        <textarea id="q" maxlength="2000" placeholder="Např. Jakou bundu doporučíš na zimní zápas?"></textarea>
-        <span class="counter" id="counter">0 / 2000</span>
+<div class="app">
+  <!-- ======================= výloha e-shopu ======================= -->
+  <main class="shop" id="shop">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-txt">
+        <div class="eyebrow">Retro kolekce · inspirováno 70. léty</div>
+        <h1 id="hero-title">Klasika z hřiště do ulic</h1>
+        <p>Fotbalové dresy, tréninkové soupravy a oblečení na každý den. Poctivé materiály, nadčasové střihy. Chce to cit, ne sílu.</p>
+        <div class="cta">
+          <button type="button" class="btn light" id="cta-advice">Poradit s výběrem</button>
+          <button type="button" class="btn outline" id="cta-order">Kde je moje objednávka?</button>
+        </div>
       </div>
-      <div class="hint" title="Shift+Enter = nový řádek"><kbd>Enter</kbd> odešle vybranému agentovi: <b id="selected-name">Produktový poradce</b></div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="stripes"></div>
+        <svg viewBox="0 0 100 100"><path d="M35 14 L22 19 L8 34 L18 44 L26 38 L26 88 L74 88 L74 38 L82 44 L92 34 L78 19 L65 14 Q50 27 35 14 Z" fill="#fff" stroke="#0b2a5b" stroke-width="1.5" stroke-linejoin="round"/><path d="M35 14 L44 27 L50 21 L56 27 L65 14" fill="#c8102e"/><path d="M8 34 L18 44 M92 34 L82 44" stroke="#c8102e" stroke-width="4"/><text x="50" y="70" text-anchor="middle" font-family="Bahnschrift, Arial Narrow, sans-serif" font-weight="700" font-size="24" fill="#0b2a5b">10</text></svg>
+      </div>
+    </section>
 
-      <div class="section-label">Komu dotaz poslat?</div>
+    <div class="toolbar">
+      <h2 id="list-title">Všechny produkty</h2>
+      <span class="count" id="list-count"></span>
+      <label class="sr" for="sort">Řazení</label>
+      <select id="sort">
+        <option value="">Doporučené</option>
+        <option value="asc">Cena od nejnižší</option>
+        <option value="desc">Cena od nejvyšší</option>
+      </select>
+    </div>
+    <div class="subcats" id="subcats"></div>
+    <div class="grid" id="grid"><div class="grid-msg">Načítám katalog…</div></div>
+
+    <footer class="shop-foot">
+      <span>Panenka Sport · smyšlený e-shop pro domácí úkol, data vytváří skript <code>scripts/seed_data.py</code></span>
+      <span>Agenti z <code>.claude/agents</code> · výloha čte <code>catalog/*.md</code></span>
+    </footer>
+  </main>
+
+  <!-- ======================= zákaznická podpora (agenti) ======================= -->
+  <aside class="assistant" id="panel" aria-labelledby="as-title">
+    <div class="as-head">
+      <span class="av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></span>
+      <div class="as-title"><b id="as-title">Zákaznická podpora</b><span id="thread-sub">AI agenti · model Haiku</span></div>
+      <button type="button" class="ghost" id="new-convo" title="Začít novou konverzaci">↺ Nová konverzace</button>
+    </div>
+
+    <div class="pick">
+      <div class="label">Komu dotaz poslat? <span id="convo-state">Zatím bez konverzace</span></div>
       <div class="agents">
-        <button class="agent-btn" data-button="1" type="button">
-          <span class="jersey-slot" data-n="1"></span>
-          <span class="t"><b>Produktový poradce</b><small>Poradí se zbožím z katalogu</small></span><span class="cap">Read · Grep · Glob</span>
+        <button class="agent-btn" data-button="1" type="button" title="Poradí se zbožím z katalogu">
+          <span class="ico" data-icon="1"></span><span class="t"><b>Produktový poradce</b><small>Read · Grep · Glob</small></span>
         </button>
-        <button class="agent-btn" data-button="2" type="button">
-          <span class="jersey-slot" data-n="2"></span>
-          <span class="t"><b>Objednávky</b><small>Stav objednávky z databáze</small></span><span class="cap">MCP orders</span>
+        <button class="agent-btn" data-button="2" type="button" title="Stav objednávky z databáze">
+          <span class="ico" data-icon="2"></span><span class="t"><b>Objednávky</b><small>MCP orders</small></span>
         </button>
-        <button class="agent-btn" data-button="3" type="button">
-          <span class="jersey-slot" data-n="3"></span>
-          <span class="t"><b>Copywriter</b><small>Popis produktu ve stylu značky</small></span><span class="cap">skill brand-voice</span>
+        <button class="agent-btn" data-button="3" type="button" title="Popis produktu ve stylu značky, uloží ho do out/">
+          <span class="ico" data-icon="3"></span><span class="t"><b>Copywriter</b><small>skill brand-voice</small></span>
         </button>
-        <button class="agent-btn" data-button="4" type="button">
-          <span class="jersey-slot" data-n="4"></span>
-          <span class="t"><b>Vyber sám</b><small>Dispečer předá dotaz dál</small></span><span class="cap">sub-agenti</span>
+        <button class="agent-btn" data-button="4" type="button" title="Dispečer sám vybere správného agenta">
+          <span class="ico" data-icon="4"></span><span class="t"><b>Vyber sám</b><small>sub-agenti</small></span>
         </button>
       </div>
-
-      <div class="section-label">Zkus třeba</div>
-      <div class="chips" id="examples">
-        <button type="button" class="chip">Jakou bundu doporučíš na zimní zápas?</button>
-        <button type="button" class="chip">A kolik stojí?</button>
-        <button type="button" class="chip">Jaký je stav objednávky PS-1002?</button>
-        <button type="button" class="chip">Jaké objednávky má eva.ukazkova@example.com?</button>
-        <button type="button" class="chip">Jaký je stav objednávky PS-99999?</button>
-        <button type="button" class="chip">Napiš popis produktu Retro dres Dloubák 76.</button>
-      </div>
-
-      <div class="convo">
-        <span id="convo-state">Zatím bez konverzace</span>
-        <button type="button" class="ghost" id="new-convo">↺ Nová konverzace</button>
-      </div>
-    </form>
-  </section>
-
-  <!-- ======================= pravý sloupec: konverzace ======================= -->
-  <section class="card panel" id="panel" aria-labelledby="thread-title">
-    <div class="panel-head">
-      <h2 id="thread-title">Konverzace</h2>
-      <span class="sub" id="thread-sub">odpovědi se vypisují průběžně</span>
-      <span class="live">LIVE</span>
     </div>
-    <div class="thread" id="thread" aria-live="polite">
+
+    <div id="thread" aria-live="polite">
       <div class="empty" id="empty">
-        <span class="ball"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="bc1"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="#fff"/><g clip-path="url(#bc1)" fill="#161a20"><polygon points="32.0,22.0 41.5,28.9 37.9,40.1 26.1,40.1 22.5,28.9"/><polygon points="45.8,13.0 42.4,2.4 51.4,-4.2 60.4,2.4 57.0,13.0"/><polygon points="54.3,39.3 63.4,32.7 72.4,39.3 69.0,49.9 57.8,49.9"/><polygon points="32.0,55.5 41.0,62.1 37.6,72.7 26.4,72.7 23.0,62.1"/><polygon points="9.7,39.3 6.2,49.9 -5.0,49.9 -8.4,39.3 0.6,32.7"/><polygon points="18.2,13.0 7.0,13.0 3.6,2.4 12.6,-4.2 21.6,2.4"/></g><g stroke="#161a20" stroke-width="1.8" stroke-linecap="round" fill="none" clip-path="url(#bc1)"><line x1="32.0" y1="22.0" x2="32.0" y2="11.0"/><line x1="41.5" y1="28.9" x2="52.0" y2="25.5"/><line x1="37.9" y1="40.1" x2="44.3" y2="49.0"/><line x1="26.1" y1="40.1" x2="19.7" y2="49.0"/><line x1="22.5" y1="28.9" x2="12.0" y2="25.5"/><line x1="57.0" y1="13.0" x2="32.0" y2="11.0"/><line x1="42.4" y1="2.4" x2="52.0" y2="25.5"/><line x1="57.8" y1="49.9" x2="52.0" y2="25.5"/><line x1="63.4" y1="32.7" x2="44.3" y2="49.0"/><line x1="23.0" y1="62.1" x2="44.3" y2="49.0"/><line x1="41.0" y1="62.1" x2="19.7" y2="49.0"/><line x1="0.6" y1="32.7" x2="19.7" y2="49.0"/><line x1="6.2" y1="49.9" x2="12.0" y2="25.5"/><line x1="21.6" y1="2.4" x2="12.0" y2="25.5"/><line x1="7.0" y1="13.0" x2="32.0" y2="11.0"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#161a20" stroke-width="3"/></svg></span>
-        <h3>Míč je na značce</h3>
-        <p>Zeptej se na zboží, na stav objednávky, nebo si nech napsat popis produktu.
-           Pod každou odpovědí uvidíš, jaké nástroje agent použil.</p>
+        <div class="hi"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#fff" stroke="#111214" stroke-width="3"/><path d="M32 21l10.5 7.6-4 12.4h-13l-4-12.4z" fill="#111214"/><path d="M32 21V9M42.5 28.6l11.4-3.7M38.5 41l7 9.7M25.5 41l-7 9.7M21.5 28.6 10.1 24.9" stroke="#111214" stroke-width="2.4"/></svg></div>
+        <h3>Ahoj, s čím ti pomůžeme?</h3>
+        <p>Vyber agenta nahoře, nebo začni jedním z příkladů. Pod odpovědí uvidíš, jaké nástroje agent použil.</p>
+        <div class="examples" id="examples">
+          <button type="button" class="ex" data-button="1"><i></i><span>Jakou bundu doporučíš na zimní zápas?</span><em>Poradce</em></button>
+          <button type="button" class="ex" data-button="2"><i></i><span>Jaký je stav objednávky PS-1002?</span><em>Objednávky</em></button>
+          <button type="button" class="ex" data-button="2"><i></i><span>Jaké objednávky má eva.ukazkova@example.com?</span><em>Objednávky</em></button>
+          <button type="button" class="ex" data-button="3"><i></i><span>Napiš popis produktu Retro dres Dloubák 76.</span><em>Copywriter</em></button>
+          <button type="button" class="ex" data-button="4"><i></i><span>Co mám nosit na umělou trávu?</span><em>Vyber sám</em></button>
+        </div>
       </div>
     </div>
-  </section>
-</main>
 
-<footer>
-  <span>Ročník 76 · smyšlený e-shop pro domácí úkol, všechna data jsou vymyšlená</span>
-  <span>Claude Agent SDK · agenti z <code>.claude/agents</code></span>
-</footer>
+    <form class="composer" id="form" onsubmit="return false">
+      <div class="box" id="box">
+        <label for="q" class="sr">Dotaz</label>
+        <textarea id="q" maxlength="2000" rows="2" placeholder="Napiš dotaz…"></textarea>
+        <div class="box-row">
+          <span class="to" id="to" data-button="1"><i></i>Pro: <b id="selected-name">Produktový poradce</b></span>
+          <span class="counter" id="counter">0 / 2000</span>
+          <button type="button" class="send" id="send" aria-label="Odeslat dotaz vybranému agentovi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="hint">Napiš dotaz a klikni na agenta, nebo pošli <kbd>Enter</kbd> · <kbd>Shift</kbd>+<kbd>Enter</kbd> nový řádek</div>
+    </form>
+  </aside>
+</div>
 
 <script>
 const AGENTS = {
@@ -336,26 +386,20 @@ const AGENTS = {
   "3": { name: "Copywriter", id: "copywriter" },
   "4": { name: "Vyber sám", id: "supervisor" },
 };
+const ICON_PATHS = {
+  "1": '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  "2": '<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  "3": '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  "4": '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[n]}</svg>`;
 const $ = (id) => document.getElementById(id);
-const JERSEY = { "1": ["#c8102e", "#ffffff", "#0b3c7d"], "2": ["#0b3c7d", "#ffffff", "#c8102e"],
-                 "3": ["#ffffff", "#c8102e", "#0b3c7d"], "4": ["#1f8a4c", "#ffffff", "#15191f"] };
-function jersey(n) {
-  const [body, num, collar] = JERSEY[n];
-  return `<svg class="jersey" viewBox="0 0 48 48" aria-hidden="true">
-    <path d="M16 6 L9 8 L2 16 L8 22 L12 19 L12 44 L36 44 L36 19 L40 22 L46 16 L39 8 L32 6 Q24 14 16 6 Z"
-          fill="${body}" stroke="#15191f" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M16 6 Q24 14 32 6" fill="none" stroke="${collar}" stroke-width="3"/>
-    <path d="M2 16 L8 22 M46 16 L40 22" stroke="${collar}" stroke-width="3"/>
-    <text x="24" y="37" text-anchor="middle" font-family="Rockwell, Georgia, serif" font-weight="700" font-size="16" fill="${num}">${n}</text>
-  </svg>`;
-}
-const BALL = `<svg class="spin-ball" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="bc2"><circle cx="32" cy="32" r="29"/></clipPath></defs><circle cx="32" cy="32" r="29" fill="#fff"/><g clip-path="url(#bc2)" fill="#161a20"><polygon points="32.0,22.0 41.5,28.9 37.9,40.1 26.1,40.1 22.5,28.9"/><polygon points="45.8,13.0 42.4,2.4 51.4,-4.2 60.4,2.4 57.0,13.0"/><polygon points="54.3,39.3 63.4,32.7 72.4,39.3 69.0,49.9 57.8,49.9"/><polygon points="32.0,55.5 41.0,62.1 37.6,72.7 26.4,72.7 23.0,62.1"/><polygon points="9.7,39.3 6.2,49.9 -5.0,49.9 -8.4,39.3 0.6,32.7"/><polygon points="18.2,13.0 7.0,13.0 3.6,2.4 12.6,-4.2 21.6,2.4"/></g><g stroke="#161a20" stroke-width="1.8" stroke-linecap="round" fill="none" clip-path="url(#bc2)"><line x1="32.0" y1="22.0" x2="32.0" y2="11.0"/><line x1="41.5" y1="28.9" x2="52.0" y2="25.5"/><line x1="37.9" y1="40.1" x2="44.3" y2="49.0"/><line x1="26.1" y1="40.1" x2="19.7" y2="49.0"/><line x1="22.5" y1="28.9" x2="12.0" y2="25.5"/><line x1="57.0" y1="13.0" x2="32.0" y2="11.0"/><line x1="42.4" y1="2.4" x2="52.0" y2="25.5"/><line x1="57.8" y1="49.9" x2="52.0" y2="25.5"/><line x1="63.4" y1="32.7" x2="44.3" y2="49.0"/><line x1="23.0" y1="62.1" x2="44.3" y2="49.0"/><line x1="41.0" y1="62.1" x2="19.7" y2="49.0"/><line x1="0.6" y1="32.7" x2="19.7" y2="49.0"/><line x1="6.2" y1="49.9" x2="12.0" y2="25.5"/><line x1="21.6" y1="2.4" x2="12.0" y2="25.5"/><line x1="7.0" y1="13.0" x2="32.0" y2="11.0"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#161a20" stroke-width="3"/></svg>`;
 const thread = $("thread"), q = $("q");
 const buttons = [...document.querySelectorAll(".agent-btn")];
 const sessions = {}, turns = {};   // pokračování konverzace: session_id a počet dotazů pro každé tlačítko
 let source = null, selected = "1", threadButton = null;
 
-/* ---------------- drobné pomocníky ---------------- */
+/* ---------------- drobní pomocníci ---------------- */
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -365,6 +409,7 @@ function el(tag, cls, text) {
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
+const czk = (n) => n.toLocaleString("cs-CZ") + " Kč";
 /* Bezpečný mini-Markdown: nejdřív escapovat HTML, pak jen pár značek (tučně, kurzíva, kód, nadpisy, seznamy). */
 function inline(s) {
   return s.replace(/`([^`]+)`/g, "<code>$1</code>")
@@ -396,25 +441,175 @@ function shortArg(input) {
             (input.subagent_type ? "„" + (input.prompt || "") + "“" : "") || input.prompt || "";
   return String(v).replace(/^.*[\\/](catalog|out)[\\/]/, "$1/");
 }
-function setBusy(busy) { buttons.forEach((b) => (b.disabled = busy)); }
+function setBusy(busy) { buttons.forEach((b) => (b.disabled = busy)); $("send").disabled = busy; }
+
+/* ---------------- výloha: produkty z catalog/*.md ---------------- */
+const COLOR_WORDS = [
+  ["šedomodr", "#6f8296"], ["šedý melír", "#a3a29e"], ["tmavě zelen", "#234d36"], ["lahvově zelen", "#1e5a3c"], ["zeleno", "#2f7a4b"],
+  ["zelen", "#2f7a4b"], ["námořnick", "#1d2b4f"], ["královsk", "#1f4fa8"], ["tmavě modr", "#22305a"], ["modr", "#2a5bab"],
+  ["červen", "#c8102e"], ["vínov", "#6e1f2f"], ["cihlov", "#b5543a"], ["hořčic", "#d5a021"], ["olivov", "#6b6a3a"],
+  ["velbloud", "#b68a5a"], ["tmavě hněd", "#4a3326"], ["béžov", "#d8c8a8"], ["krémov", "#efe6cf"], ["černá", "#1b1b1b"],
+  ["bílá", "#f7f6f2"],
+];
+function colorOf(phrase) {
+  const p = phrase.toLowerCase();
+  for (const [w, hex] of COLOR_WORDS) if (p.startsWith(w) || p.split(" s ")[0].includes(w)) return hex;
+  return "#9aa0a6";
+}
+function accentOf(phrase) {
+  const rest = phrase.toLowerCase().split(" s ")[1];
+  if (!rest) return null;
+  for (const [w, hex] of COLOR_WORDS) if (rest.includes(w)) return hex;
+  return null;
+}
+const SHAPES = {
+  tee: "M35 14 L22 19 L8 34 L18 44 L26 38 L26 88 L74 88 L74 38 L82 44 L92 34 L78 19 L65 14 Q50 27 35 14 Z",
+  long: "M35 14 L22 19 L12 44 L9 84 L20 85 L26 50 L26 88 L74 88 L74 50 L80 85 L91 84 L88 44 L78 19 L65 14 Q50 27 35 14 Z",
+  shorts: "M20 20 L80 20 L86 78 L57 80 L50 48 L43 80 L14 78 Z",
+  pants: "M28 10 L72 10 L79 92 L59 92 L50 38 L41 92 L21 92 Z",
+  sock: "M38 8 L62 8 L62 60 Q62 70 72 74 L84 78 Q93 83 86 91 L50 91 Q35 91 38 74 Z",
+  boot: "M10 56 Q12 42 26 42 L44 46 Q58 48 64 40 L72 36 Q78 50 88 58 Q95 63 92 70 L9 70 Q7 62 10 56 Z",
+  ball: null,
+  glove: "M30 90 L30 52 Q25 42 27 31 Q29 25 34 27 L36 41 L38 18 Q40 12 45 14 L46 38 L48 11 Q50 7 55 9 L56 38 L58 15 Q60 11 65 13 L64 42 L67 27 Q69 23 73 25 Q75 41 71 57 L71 90 Z",
+  shin: "M30 12 Q50 6 70 12 L72 58 Q70 82 50 91 Q30 82 28 58 Z",
+  cap: "M16 64 Q16 28 50 26 Q84 28 84 64 Z",
+  beanie: "M22 70 Q20 30 50 28 Q80 30 78 70 Z",
+  scarf: "M30 6 L52 6 L52 82 L30 82 Z",
+  bag: "M12 40 Q12 33 19 33 L81 33 Q88 33 88 40 L88 78 Q88 84 82 84 L18 84 Q12 84 12 78 Z",
+  backpack: "M27 30 Q27 14 50 14 Q73 14 73 30 L75 86 Q75 91 70 91 L30 91 Q25 91 25 86 Z",
+  band: "M22 36 H78 Q86 36 86 44 V58 Q86 66 78 66 H22 Q14 66 14 58 V44 Q14 36 22 36 Z",
+};
+const KIND = { DRES: "tee", TRIKO: "tee", POLO: "tee", MIK: "long", BUNDA: "long", SUST: "long", TERMO: "long", SOUP: "long",
+               TREN: "shorts", STULP: "sock", TEPL: "pants", KOP: "boot", SAL: "boot", TURF: "boot", MIC: "ball", RUKAV: "glove",
+               CHRAN: "shin", KSILT: "cap", KULICH: "beanie", SALA: "scarf", TASKA: "bag", BATOH: "backpack", POTITKA: "band" };
+function glyph(p) {
+  const code = p.sku.split("-")[1];
+  const kind = KIND[code] || "tee";
+  const fill = colorOf(p.colors[0] || "");
+  const acc = accentOf(p.colors[0] || "") || (p.colors[1] ? colorOf(p.colors[1]) : "#c8102e");
+  const st = 'stroke="rgba(0,0,0,.55)" stroke-width="1.6" stroke-linejoin="round"';
+  let extra = "";
+  if (kind === "ball") {
+    return `<svg class="glyph" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="${fill}" ${st}/>
+      <path d="M50 36l13 9.5-5 15.5H42l-5-15.5z" fill="${acc}"/><path d="M50 36V13M63 45.5l21-7M58 61l13 18M42 61 29 79M37 45.5l-21-7" stroke="${acc}" stroke-width="2.2"/></svg>`;
+  }
+  if (code === "DRES" || code === "POLO") extra = `<path d="M35 14 L44 27 L50 21 L56 27 L65 14" fill="${acc}"/>`;
+  if (kind === "tee" && code === "DRES") extra += `<path d="M8 34 L18 44 M92 34 L82 44" stroke="${acc}" stroke-width="4"/>`;
+  if (kind === "long" && code !== "TERMO") extra = `<path d="M50 24 V88" stroke="${acc}" stroke-width="2"/><path d="M12 44 L9 84 M88 44 L91 84" stroke="${acc}" stroke-width="3"/>`;
+  if (kind === "shorts") extra = `<path d="M20 20 H80 V27 H20 Z" fill="${acc}" opacity=".9"/>`;
+  if (kind === "sock") extra = `<path d="M38 16 H62 M38 24 H62" stroke="${acc}" stroke-width="4"/>`;
+  if (kind === "pants") extra = `<path d="M28 10 H72 V17 H28 Z M24 60 L22 90 M76 60 L78 90" stroke="${acc}" stroke-width="2" fill="${acc}"/>`;
+  if (kind === "boot") extra = `<path d="M9 70 H92 L90 77 H12 Z" fill="#1b1b1b"/><path d="M40 47 L52 62 M48 47 L60 62" stroke="${acc}" stroke-width="3"/>`;
+  if (kind === "cap") extra = `<path d="M50 64 L94 64 Q96 72 86 72 L50 70 Z" fill="${fill}" ${st}/><circle cx="50" cy="27" r="3" fill="${acc}"/>`;
+  if (kind === "beanie") extra = `<path d="M18 64 H82 V82 H18 Z" fill="${fill}" ${st}/><path d="M18 70 H82 M18 76 H82" stroke="${acc}" stroke-width="2.5"/><circle cx="50" cy="22" r="9" fill="${acc}" ${st}/>`;
+  if (kind === "scarf") extra = `<path d="M30 20 H52 M30 34 H52 M30 54 H52 M30 68 H52" stroke="${acc}" stroke-width="6"/><path d="M33 82 v8 M38 82 v8 M43 82 v8 M48 82 v8" stroke="${fill}" stroke-width="2"/><path d="M52 22 L72 30 L72 94 L52 86 Z" fill="${fill}" ${st}/><path d="M52 40 L72 48 M52 60 L72 68" stroke="${acc}" stroke-width="6"/>`;
+  if (kind === "bag") extra = `<path d="M34 33 Q34 16 50 16 Q66 16 66 33" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="3"/><path d="M12 56 H88" stroke="${acc}" stroke-width="5"/>`;
+  if (kind === "backpack") extra = `<path d="M35 56 H65 V82 H35 Z" fill="${fill}" ${st}/><path d="M35 62 H65" stroke="${acc}" stroke-width="3"/>`;
+  if (kind === "band") extra = `<path d="M14 51 H86" stroke="${acc}" stroke-width="5"/>`;
+  if (kind === "glove") extra = `<path d="M30 74 H71" stroke="${acc}" stroke-width="5"/>`;
+  if (kind === "shin") extra = `<path d="M38 22 Q50 18 62 22" stroke="${acc}" stroke-width="4" fill="none"/>`;
+  const main = `<path d="${SHAPES[kind]}" fill="${fill}" ${st}/>`;
+  return `<svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">${main}${extra}</svg>`;
+}
+function bgOf(p) {
+  const c = colorOf(p.colors[0] || "");
+  const light = ["#f7f6f2", "#efe6cf", "#d8c8a8", "#a3a29e"].includes(c);
+  return light ? "linear-gradient(160deg, #e9e6df, #dcd8cf)" : `linear-gradient(160deg, color-mix(in srgb, ${c} 10%, #f3f1ec), color-mix(in srgb, ${c} 22%, #ebe8e1))`;
+}
+
+let products = [], group = "", subcat = "", query = "";
+function cap(s) { return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function productCard(p) {
+  const card = el("article", "product");
+  card.dataset.sku = p.sku;
+  const img = el("div", "pimg");
+  img.style.background = bgOf(p);
+  img.innerHTML = glyph(p);
+  if (p.stock_total === 0) img.append(el("span", "badge", "Vyprodáno"));
+  else if (p.stock_total <= 12) img.append(el("span", "badge low", "Posledních pár kusů"));
+  else if (p.sizes.some((s) => s.stock === 0)) img.append(el("span", "badge", "Některé velikosti vyprodány"));
+  const actions = el("div", "actions");
+  const b1 = el("button", null, "Zeptat se"); b1.type = "button"; b1.dataset.act = "ask";
+  const b2 = el("button", null, "Napsat popis"); b2.type = "button"; b2.dataset.act = "copy";
+  actions.append(b1, b2); img.append(actions);
+  const info = el("div", "pinfo");
+  info.append(el("span", "pcat", cap(p.category)), el("span", "pname", p.name));
+  const sizes = el("span", "psizes");
+  sizes.innerHTML = p.sizes.map((s) => (s.stock ? esc(s.size) : `<s>${esc(s.size)}</s>`)).join(" · ");
+  const row = el("div", "prow");
+  const dots = el("span", "dots");
+  for (const c of p.colors.slice(0, 3)) { const i = el("i"); i.style.background = colorOf(c); i.title = c; dots.append(i); }
+  row.append(el("span", "price", czk(p.price_czk)), dots);
+  info.append(sizes, row);
+  card.append(img, info);
+  return card;
+}
+function renderProducts() {
+  const grid = $("grid");
+  const needle = query.trim().toLowerCase();
+  let list = products.filter((p) => (!group || p.group === group) && (!subcat || p.category === subcat) &&
+    (!needle || [p.name, p.category, p.material, p.colors.join(" "), p.sku].join(" ").toLowerCase().includes(needle)));
+  const sort = $("sort").value;
+  if (sort) list = [...list].sort((a, b) => (sort === "asc" ? a.price_czk - b.price_czk : b.price_czk - a.price_czk));
+  grid.innerHTML = "";
+  if (!list.length) grid.append(el("div", "grid-msg", "Nic jsme nenašli. Zkus jiné slovo, nebo se zeptej produktového poradce."));
+  else list.forEach((p) => grid.append(productCard(p)));
+  $("list-title").textContent = needle ? `Hledání „${query.trim()}“` : (subcat ? cap(subcat) : group || "Všechny produkty");
+  $("list-count").textContent = `${list.length} ${list.length === 1 ? "produkt" : list.length < 5 && list.length ? "produkty" : "produktů"}`;
+}
+function renderSubcats() {
+  const box = $("subcats");
+  box.innerHTML = "";
+  if (!group || group === "Doplňky") return;
+  const cats = [...new Set(products.filter((p) => p.group === group).map((p) => p.category))];
+  for (const c of ["", ...cats]) {
+    const b = el("button", "pill" + (c === subcat ? " on" : ""), c ? cap(c) : "Vše");
+    b.type = "button";
+    b.addEventListener("click", () => { subcat = c; renderSubcats(); renderProducts(); });
+    box.append(b);
+  }
+}
+async function loadProducts() {
+  try {
+    const r = await fetch("/api/products");
+    if (!r.ok) throw new Error(r.status);
+    products = await r.json();
+    renderProducts();
+  } catch {
+    $("grid").innerHTML = "";
+    $("grid").append(el("div", "grid-msg", "Katalog teď nejde načíst. Běží backend (uv run uvicorn app.main:app)?"));
+  }
+}
+$("groups").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  group = b.dataset.group; subcat = "";
+  document.querySelectorAll("#groups button").forEach((x) => x.classList.toggle("on", x === b));
+  renderSubcats(); renderProducts();
+});
+$("search").addEventListener("input", (e) => { query = e.target.value; renderProducts(); });
+$("sort").addEventListener("change", renderProducts);
+$("grid").addEventListener("click", (e) => {
+  const card = e.target.closest(".product"); if (!card) return;
+  const p = products.find((x) => x.sku === card.dataset.sku); if (!p) return;
+  const act = e.target.closest("button")?.dataset.act || "ask";
+  if (act === "copy") prefill("3", `Napiš popis produktu ${p.name}.`);
+  else prefill("1", `Řekni mi víc o produktu ${p.name}: materiál, velikosti skladem a na co se hodí.`);
+});
 
 /* ---------------- konverzace a vlákno ---------------- */
 function updateConvoState() {
   const n = turns[threadButton] || 0;
-  $("convo-state").textContent = n && threadButton
-    ? `${AGENTS[threadButton].name}: ${n}. dotaz · další naváže`
-    : "Zatím bez konverzace";
-  $("thread-sub").textContent = threadButton ? `s agentem ${AGENTS[threadButton].id}` : "odpovědi se vypisují průběžně";
+  $("convo-state").textContent = n && threadButton ? `${n}. dotaz · další naváže` : "Zatím bez konverzace";
+  $("thread-sub").textContent = threadButton ? `Odpovídá: ${AGENTS[threadButton].name} (${AGENTS[threadButton].id})` : "AI agenti · model Haiku";
 }
+const emptyState = $("empty");
 function newConversation() {
   for (const k of Object.keys(sessions)) { delete sessions[k]; delete turns[k]; }
   threadButton = null;
   thread.innerHTML = "";
   thread.appendChild(emptyState);
-  $("panel").classList.remove("has-turns");
   updateConvoState();
 }
-const emptyState = $("empty");
 
 function createTurn(button, question, resumed) {
   if (threadButton !== button) {  // jiné tlačítko = jiná konverzace
@@ -422,7 +617,6 @@ function createTurn(button, question, resumed) {
     threadButton = button;
   }
   emptyState.remove();
-  $("panel").classList.add("has-turns");
   updateConvoState();
   const agent = AGENTS[button];
   thread.appendChild(el("div", "q", question));
@@ -430,32 +624,31 @@ function createTurn(button, question, resumed) {
   const a = el("article", "a");
   a.dataset.button = button;
   const head = el("header", "a-head");
-  head.insertAdjacentHTML("beforeend", jersey(button));
-  head.append(el("b", null, agent.name));
-  head.append(el("code", null, agent.id));
+  const ico = el("span", "ico"); ico.innerHTML = icon(button);
+  head.append(ico, el("b", null, agent.name), el("code", null, agent.id));
   if (resumed) head.append(el("span", "resumed", "navazuje"));
   const status = el("span", "status");
-  status.innerHTML = BALL + "hraje…";
+  status.innerHTML = '<span class="spinner"></span>Pracuji…';
   head.append(status);
 
   const answer = el("div", "answer md typing");
   answer.innerHTML = '<p class="placeholder">Přemýšlím…</p>';
   const notices = el("div");
   const orders = el("div");
+  const stats = el("div", "stats");
 
   const tools = el("details", "fold"); tools.open = true;
-  const tSum = el("summary"); tSum.append("Nástroje, které agent volal "); const tCount = el("span", "count", "0"); tSum.append(tCount);
+  const tSum = el("summary"); tSum.append("Nástroje, které agent volal"); const tCount = el("span", "count", "0"); tSum.append(tCount);
   const timeline = el("ol", "timeline");
   const tNone = el("div", "none", "Zatím žádné.");
   tools.append(tSum, timeline, tNone);
 
-  const stats = el("div", "stats");
   const audit = el("details", "fold");
-  const aSum = el("summary"); aSum.append("Audit z HTTP hooku "); const aCount = el("span", "count", "…"); aSum.append(aCount);
+  const aSum = el("summary"); aSum.append("Audit z HTTP hooku"); const aCount = el("span", "count", "…"); aSum.append(aCount);
   const auditList = el("ul", "audit");
   audit.append(aSum, auditList);
 
-  a.append(head, answer, notices, orders, tools, stats, audit);
+  a.append(head, answer, notices, orders, stats, tools, audit);
   thread.appendChild(a);
   a.scrollIntoView({ behavior: "smooth", block: "start" });
   return { a, status, answer, notices, orders, timeline, tNone, tCount, stats, auditList, aCount, text: "", items: new Map(), session: null };
@@ -466,7 +659,6 @@ function addNotice(t, kind, msg) {
   n.append(el("span", null, kind === "err" ? "⛔" : "⚠"), el("span", null, msg));
   t.notices.appendChild(n);
 }
-
 function addTool(t, ev) {
   t.tNone.remove();
   const li = el("li", "run" + (ev.parent ? " sub" : ""));
@@ -500,25 +692,24 @@ function showOrders(t, data) {
   if (!orders.length) return;
   const wrap = el("div", "block");
   wrap.append(el("div", "block-title", "Objednávky · strukturovaný výstup"));
-  const table = el("table", "orders");
-  table.innerHTML = "<thead><tr><th>Číslo</th><th>Stav</th><th>Vytvořena</th><th>Položky</th><th>Celkem</th><th>Doprava</th></tr></thead>";
-  const tbody = el("tbody");
   for (const o of orders) {
-    const tr = el("tr");
-    tr.append(el("td", null, o.order_id));
-    const st = el("td"); st.append(el("span", "tag " + (STATUS_CLASS[o.status] || ""), o.status)); tr.append(st);
-    tr.append(el("td", null, o.created_at || "–"));
-    tr.append(el("td", "items", (o.items || []).map((i) => `${i.quantity}× ${i.sku} (${i.size}) · ${i.unit_price} Kč`).join("\n") || "–"));
-    tr.append(el("td", null, o.total_czk != null ? o.total_czk.toLocaleString("cs-CZ") + " Kč" : "–"));
-    tr.append(el("td", null, [o.carrier, o.tracking_no].filter(Boolean).join(" · ") || "–"));
-    tbody.append(tr);
+    const card = el("div", "ocard");
+    const h = el("div", "ocard-h");
+    h.append(el("b", null, o.order_id), el("span", "tag " + (STATUS_CLASS[o.status] || ""), o.status));
+    const dl = el("dl");
+    const row = (k, v) => dl.append(el("dt", null, k), el("dd", null, v));
+    row("Vytvořena", o.created_at || "–");
+    row("Položky", (o.items || []).map((i) => `${i.quantity}× ${i.sku} (${i.size}) · ${czk(i.unit_price)}`).join("\n") || "–");
+    row("Celkem", o.total_czk != null ? czk(o.total_czk) : "–");
+    row("Doprava", [o.carrier, o.tracking_no].filter(Boolean).join(" · ") || "–");
+    card.append(h, dl); wrap.append(card);
   }
-  table.append(tbody); wrap.append(table); t.orders.append(wrap);
+  t.orders.append(wrap);
 }
-function stat(label, value) { const s = el("div", "stat"); s.append(el("span", null, label), el("b", null, value)); return s; }
+function stat(label, value) { const s = el("span", "stat", label); s.append(el("b", null, value)); return s; }
 
 async function loadAudit(t) {
-  if (!t.session) { t.aCount.textContent = "0"; t.auditList.append(el("li", "none", "Bez záznamu.")); return; }
+  if (!t.session) { t.aCount.textContent = "0"; t.auditList.append(el("li", null, "Bez záznamu.")); return; }
   try {
     const rows = await (await fetch("/api/audit?" + new URLSearchParams({ session_id: t.session }))).json();
     t.aCount.textContent = rows.length;
@@ -539,19 +730,18 @@ function finish(t, ev, button) {
   if (!t.items.size) t.tNone.textContent = "Agent nepoužil žádný nástroj.";
   const ok = ev && ev.ok;
   t.status.className = "status " + (ok ? "ok" : "err");
-  t.status.textContent = ok ? "✓ hotovo" : "✗ chyba";
+  t.status.textContent = ok ? "✓ Hotovo" : "✗ Chyba";
   if (ev) {
-    if (ev.duration_ms != null) t.stats.append(stat("Doba", (ev.duration_ms / 1000).toFixed(1) + " s"));
+    if (ev.duration_ms != null) t.stats.append(stat("Doba", (ev.duration_ms / 1000).toFixed(1).replace(".", ",") + " s"));
     if (ev.cost_usd != null) t.stats.append(stat("Cena", "$" + ev.cost_usd.toFixed(4)));
-    if (ev.num_turns != null) t.stats.append(stat("Kroků", ev.num_turns));
-    t.stats.append(stat("Nástrojů", (ev.tools || []).length));
+    if (ev.num_turns != null) t.stats.append(stat("Kroky", ev.num_turns));
+    t.stats.append(stat("Nástroje", (ev.tools || []).length));
     if (ev.session_id) {
       t.session = ev.session_id;
       sessions[button] = ev.session_id;
       turns[button] = (turns[button] || 0) + 1;
     }
   }
-  if (!t.stats.children.length) t.stats.remove();
   updateConvoState();
   setBusy(false);
   q.focus();
@@ -561,7 +751,7 @@ function finish(t, ev, button) {
 /* ---------------- odeslání dotazu (SSE) ---------------- */
 function ask(button) {
   const question = q.value.trim();
-  if (!question) { q.focus(); q.placeholder = `Napiš dotaz pro agenta ${AGENTS[button].name}…`; return; }
+  if (!question) { select(button); q.focus(); q.placeholder = `Napiš dotaz pro agenta ${AGENTS[button].name}…`; return; }
   if (source) source.close();
   select(button);
 
@@ -603,18 +793,27 @@ function ask(button) {
 }
 
 /* ---------------- ovládání ---------------- */
-function updateCounter() { $("counter").textContent = `${q.value.length} / 2000`; }
+function autoGrow() { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 140) + "px"; }
+function updateCounter() { $("counter").textContent = `${q.value.length} / 2000`; autoGrow(); }
 q.addEventListener("input", updateCounter);
 q.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!buttons[0].disabled) ask(selected); }
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!$("send").disabled) ask(selected); }
 });
 function select(button) {
   selected = button;
   buttons.forEach((b) => b.classList.toggle("active", b.dataset.button === button));
   $("selected-name").textContent = AGENTS[button].name;
+  $("to").dataset.button = button;
 }
-document.querySelectorAll("#examples .chip").forEach((c) =>
-  c.addEventListener("click", () => { q.value = c.textContent; updateCounter(); q.focus(); }));
+function prefill(button, text) {
+  select(button);
+  q.value = text; updateCounter(); q.focus();
+  const box = $("box"); box.classList.remove("flash"); void box.offsetWidth; box.classList.add("flash");
+  setTimeout(() => box.classList.remove("flash"), 900);
+}
+$("examples").addEventListener("click", (e) => {
+  const b = e.target.closest(".ex"); if (b) prefill(b.dataset.button, b.querySelector("span").textContent);
+});
 // Tlačítko agenta: s napsaným dotazem ho rovnou odešle tomuto agentovi (pevné mapování tlačítko → agent).
 // S prázdným polem jen vybere agenta, pak stačí napsat dotaz a Enter.
 buttons.forEach((b) => b.addEventListener("click", () => {
@@ -623,10 +822,14 @@ buttons.forEach((b) => b.addEventListener("click", () => {
   q.placeholder = `Napiš dotaz pro agenta ${AGENTS[b.dataset.button].name}…`;
   q.focus();
 }));
-document.querySelectorAll(".jersey-slot").forEach((slot) => { slot.outerHTML = jersey(slot.dataset.n); });
+$("send").addEventListener("click", () => ask(selected));
 $("new-convo").addEventListener("click", newConversation);
+$("cta-advice").addEventListener("click", () => prefill("1", "Hraju fotbal a chci něco i na běžné nošení. Co mi doporučíš?"));
+$("cta-order").addEventListener("click", () => prefill("2", "Jaký je stav objednávky PS-1002?"));
+document.querySelectorAll(".ico[data-icon]").forEach((s) => (s.innerHTML = icon(s.dataset.icon)));
 select("1");
 updateConvoState();
+loadProducts();
 </script>
 </body>
 </html>

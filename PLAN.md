@@ -115,7 +115,11 @@ Kontrola tajných údajů → dotaz na push → připomínka odevzdání odkazu 
 - automatické testy (unit + live scénáře)
 - cena a doba každého spuštění v UI
 
-Volitelně, pokud zbyde čas: strukturovaný výstup u order-agenta (tabulka v UI), pokračování konverzace.
+Doplněno po dokončení jádra (výběr uživatele):
+- hook typu `http` → audit v UI,
+- pokračování konverzace (`resume`),
+- strukturovaný výstup u order-agenta (tabulka v UI),
+- čtvrté tlačítko „Vyber sám“ (agent `supervisor` se sub-agenty) + porovnání v README.
 
 ## Rizika
 - `--agent` přes `extra_args`: pokud by vestavěné CLI ignorovalo `tools:`, ukáže to test scénáře 1/2 (seznam nástrojů).

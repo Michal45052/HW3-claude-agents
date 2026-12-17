@@ -4,18 +4,19 @@ Domácí úkol k lekcím 8 a 9 kurzu Agentic Engineering.
 
 Webová aplikace zákaznické podpory smyšleného e-shopu **Panenka Sport**: fotbalové a volnočasové
 oblečení inspirované 70. lety (slogan „chce to cit, ne sílu“). Stránka má jedno textové pole a tři
-tlačítka. Každé tlačítko spustí jiného agenta. Agenti jsou nastavení jen v `.claude/` a `.mcp.json`.
+tlačítka (plus bonusové čtvrté „Vyber sám“). Každé tlačítko spustí jiného agenta. Agenti jsou nastavení jen v `.claude/` a `.mcp.json`.
 Backend je spouští přes **Claude Agent SDK** a odpověď streamuje do prohlížeče.
 
 Proč a jak projekt vznikl popisují [GOAL.md](GOAL.md) a [PLAN.md](PLAN.md).
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│ Dotaz: [ Jakou bundu doporučíš na zimní zápas?             ] │
-│ [1 · Produktový poradce] [2 · Objednávky] [3 · Copywriter]   │
-│ Odpověď: … (průběžně)                                        │
-│ Nástroje: ✓ Glob  ✓ Grep  ✓ Read          doba 6.1 s · $0.004│
-└──────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Dotaz: [ Jakou bundu doporučíš na zimní zápas?                        ] │
+│ [1 · Produktový poradce] [2 · Objednávky] [3 · Copywriter] [4 · Vyber sám] │
+│ Odpověď: … (průběžně)          Objednávky: tabulka (strukturovaný výstup)│
+│ Nástroje: ✓ Glob  ✓ Grep  ✓ Read          doba 6.1 s · $0.004           │
+│ Audit z HTTP hooku: 18:44:54 ✓ Glob (product-expert) …                  │
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ## Agenti
@@ -23,10 +24,16 @@ Proč a jak projekt vznikl popisují [GOAL.md](GOAL.md) a [PLAN.md](PLAN.md).
 | Tlačítko | Agent (`.claude/agents/`) | Co dělá | Nástroje (`tools:`) | Funkce Claude Code |
 |:--|:--|:--|:--|:--|
 | 1 | `product-expert` | odpovídá na dotazy o zboží ze souborů v `catalog/` | `Read`, `Grep`, `Glob` | **omezené nástroje**: jen čtení, nic nezapíše ani nespustí |
-| 2 | `order-agent` | najde objednávku podle čísla nebo e-mailu a řekne stav | `mcp__orders__get_order`, `mcp__orders__find_orders_by_email` | **vlastní MCP server** (FastMCP + SQLite) z `.mcp.json` |
+| 2 | `order-agent` | najde objednávku podle čísla nebo e-mailu a řekne stav | `mcp__orders__get_order`, `mcp__orders__find_orders_by_email`, `StructuredOutput`¹ | **vlastní MCP server** (FastMCP + SQLite) z `.mcp.json` |
 | 3 | `copywriter` | napíše popis produktu ve stylu značky a uloží ho do `out/` | `Skill`, `Read`, `Grep`, `Glob`, `Write` | **skill** `brand-voice` (`.claude/skills/brand-voice/SKILL.md`) |
 
-Všichni tři mají `model: haiku`. Nad všemi platí **hooky** a **oprávnění** z `.claude/settings.json`.
+| 4 *(bonus)* | `supervisor` | dispečer: sám nic neumí, podle dotazu předá úkol jednomu ze tří agentů | `Agent(product-expert, order-agent, copywriter)` | **sub-agenti**: model vybírá agenta |
+
+Všichni mají `model: haiku`. Nad všemi platí **hooky** a **oprávnění** z `.claude/settings.json`.
+
+¹ `StructuredOutput` není schopnost navíc. Claude Code ho agentovi dá jen tehdy, když aplikace chce
+odpověď podle JSON schématu (bonus „strukturovaný výstup“). Bez schématu, třeba v `claude --agent order-agent`,
+ho agent vůbec nevidí. V `tools:` musí být, protože jinak by ho seznam povolených nástrojů odfiltroval.
 
 ## Požadavky
 
@@ -86,6 +93,7 @@ Stejná složka funguje i bez aplikace. Agenti mají stejné nástroje, model, M
 claude --agent product-expert   # „Jakou bundu doporučíš na zimní zápas?“
 claude --agent order-agent      # „Jaký je stav objednávky PS-1002?“
 claude --agent copywriter       # „Napiš popis produktu Retro dres Dloubák 76.“
+claude --agent supervisor       # bonus: „Jaký je stav objednávky PS-1006?“ → předá order-agent
 ```
 
 Neinteraktivně: `claude --agent order-agent -p "Jaký je stav objednávky PS-1002?"`.
@@ -100,6 +108,7 @@ Ověřeno (Claude Code 2.1.351, `--setting-sources project`, tedy stejné nastav
 | `product-expert` | claude-haiku-5-5 | `Read`, `Grep`, `Glob` | Glob, Read, Grep, Read |
 | `order-agent` | claude-haiku-5-5 | `mcp__orders__get_order`, `mcp__orders__find_orders_by_email` | mcp__orders__get_order |
 | `copywriter` | claude-haiku-5-5 | `Skill`, `Read`, `Grep`, `Glob`, `Write` | Skill, Grep, Glob, Read, Write (`out/`) |
+| `supervisor` | claude-haiku-5-5 | jen `Agent` (omezený na tři specialisty) | Agent → order-agent → mcp__orders__get_order |
 
 `tools:` se tedy dodržuje i u hlavního vlákna spuštěného přes `--agent`. Interaktivní `claude` může navíc
 načíst MCP servery z uživatelského účtu, agenti je ale nevidí, protože nejsou v jejich `tools:`.
@@ -118,6 +127,9 @@ ClaudeAgentOptions(
     max_turns=12, max_budget_usd=0.30,
     include_partial_messages=True,    # streaming po kouscích textu
     env={"ENABLE_CLAUDEAI_MCP_SERVERS": "false"},  # žádné konektory z osobního claude.ai účtu
+    resume=session_id,                # bonus: navázání konverzace (jinak None)
+    output_format=…,                  # bonus: JSON schema jen pro order-agent (tabulka objednávek)
+    wait_for_background_agents=True,  # supervisor: počkat i na specialistu spuštěného na pozadí
 )
 ```
 
@@ -177,6 +189,7 @@ standardní knihovnu a spouští se přes `uv run --no-project python` (Windows 
 |:--|:--|:--|
 | `PreToolUse` (`Write\|Edit\|MultiEdit\|NotebookEdit`) | `guard_out_dir.py` | **zablokuje každý zápis mimo `out/`** (i `../`, absolutní cesty). Vrátí `permissionDecision: deny` s důvodem a zapíše `blocked` do logu. Při chybě blokuje (fail closed). |
 | `PostToolUse` a `PostToolUseFailure` (`*`) | `log_tool_call.py` | **každé volání nástroje** zapíše jako řádek JSON do `logs/tool_calls.jsonl` (čas, agent, nástroj, zkrácený vstup, ok/error) |
+| `PostToolUse` a `PostToolUseFailure` (`*`) | hook typu **`http`** *(bonus)* | pošle událost na `POST http://localhost:8000/api/audit`. Backend ji uloží podle `session_id` a UI ji pod odpovědí ukáže jako „Audit z HTTP hooku“. Endpoint přijímá jen místní požadavky. Když aplikace neběží (např. v `claude --agent`), hook tiše selže a nic neblokuje. |
 
 ## Oprávnění
 
@@ -230,8 +243,8 @@ Server při chybě nespadne: všechny výjimky převádí na událost `app_error
 ### Automatické testy
 
 ```bash
-uv run pytest            # 48 testů bez volání modelu: MCP server, hooky, backend, SSE, data, scénář 6
-uv run pytest -m live    # scénáře 1–5 se skutečným modelem (haiku, potřebuje API klíč, stojí řádově centy)
+uv run pytest            # 55 testů bez volání modelu: MCP server, hooky, backend, SSE, audit, data, scénář 6
+uv run pytest -m live    # scénáře 1–6 + 4 bonusy se skutečným modelem (haiku, API klíč, celkem řádově desítky centů)
 ```
 
 - [tests/test_scenarios.py](tests/test_scenarios.py): šest scénářů. Ověřují hlavně deterministické věci:
@@ -245,7 +258,7 @@ uv run pytest -m live    # scénáře 1–5 se skutečným modelem (haiku, potř
 
 ```
 .claude/
-  agents/            product-expert.md, order-agent.md, copywriter.md
+  agents/            product-expert.md, order-agent.md, copywriter.md, supervisor.md (bonus)
   skills/brand-voice/SKILL.md
   hooks/             guard_out_dir.py, log_tool_call.py, _hooklib.py
   settings.json      oprávnění, hooky, schválený MCP server
@@ -253,7 +266,7 @@ uv run pytest -m live    # scénáře 1–5 se skutečným modelem (haiku, potř
 mcp_server/          orders_server.py (FastMCP + SQLite)
 scripts/seed_data.py testovací data
 catalog/             katalog produktů (výstup skriptu)
-app/                 main.py (FastAPI + SSE), runner.py (SDK), static/index.html
+app/                 main.py (FastAPI + SSE + audit), runner.py (SDK), static/index.html
 tests/               unit testy a scénáře
 out/, logs/, data/   vznikají za běhu (v .gitignore)
 ```
@@ -268,6 +281,46 @@ jinak by hook neběžel ani tam.
 
 ## Bonusy
 
-- `GOAL.md` a `PLAN.md` (lekce 10)
-- automatické testy (unit + živé scénáře)
-- cena, doba a počet kroků každého spuštění v UI
+| Bonus ze zadání | Kde | Ověření |
+|:--|:--|:--|
+| `GOAL.md` a `PLAN.md` (lekce 10) | [GOAL.md](GOAL.md), [PLAN.md](PLAN.md) | – |
+| automatické testy | [tests/](tests/) | `uv run pytest`, `uv run pytest -m live` |
+| cena a doba každého spuštění v UI | pod odpovědí: doba, cena, počet kroků | – |
+| další hook jiného typu (`http`) | `.claude/settings.json` → `POST /api/audit` → „Audit z HTTP hooku“ v UI | `test_audit_endpoint_*`, live `test_bonus_http_hook_reaches_backend` (skutečný server na portu 8000) |
+| pokračování konverzace | `resume=<session_id>` v [app/runner.py](app/runner.py), v UI tlačítko „Nová konverzace“ | live `test_bonus_conversation_continues`: „Jakou bundu…?“ → „A kolik stojí?“ → 4490 Kč |
+| strukturovaný výstup | `output_format` (JSON schema) pro tlačítko 2 → tabulka objednávek v UI | live `test_bonus_structured_order_table` |
+| čtvrté tlačítko „Vyber sám“ (supervisor) | [.claude/agents/supervisor.md](.claude/agents/supervisor.md) | live `test_bonus_supervisor_picks_agent` |
+
+### Pokračování konverzace
+
+Každé tlačítko má v UI vlastní konverzaci. Po odpovědi si stránka zapamatuje `session_id` a další dotaz
+ho pošle zpět. Backend pak spustí agenta s `resume=session_id`. Navázat jde jen na session, kterou založila
+tato aplikace, a jen u stejného agenta. Cizí session z `~/.claude` tak přes API obnovit nejde.
+Tlačítko „Nová konverzace“ začne znovu.
+
+### Strukturovaný výstup
+
+U tlačítka 2 předá backend `output_format={"type": "json_schema", "schema": ORDER_SCHEMA}`
+(odpověď a pole objednávek). UI z `structured_output` vykreslí tabulku: číslo, stav, datum, položky, cena, doprava.
+Agent má v promptu, že do tabulky smí dát jen objednávky vrácené MCP nástrojem. U neexistující objednávky
+je tabulka prázdná. Daň za to: s JSON schématem píše model odpověď až do výsledného objektu,
+takže u tlačítka 2 se text neobjeví po kouscích, ale najednou.
+
+### „Vyber sám“ vs. pevný výběr podle tlačítka
+
+Tlačítko 4 spustí agenta `supervisor` (také jen soubor v `.claude/agents/`). Ten má jediný nástroj
+`Agent(product-expert, order-agent, copywriter)`, takže smí předat práci jen těmto třem.
+V UI jsou nástroje specialisty odsazené pod voláním `Agent → <název>`.
+
+| | Pevný výběr (tlačítka 1–3) | „Vyber sám“ (tlačítko 4) |
+|:--|:--|:--|
+| Kdo rozhoduje o agentovi | kód (`BUTTONS` v runneru), vždy stejně | model, podle textu dotazu |
+| Předvídatelnost | 100 %, stejné tlačítko = stejný agent | závisí na formulaci. Nejasný dotaz se může dostat k jinému agentovi |
+| Cena a čas | jeden agent | dispečer + specialista: víc tahů a tokenů (v testech asi 2–3× dražší) |
+| Testovatelnost | jednoduchá | je potřeba testovat i rozhodnutí (live test ověřuje, komu se dotaz předal) |
+| Pohodlí pro uživatele | musí vědět, kam patří jeho dotaz | nemusí nic vybírat |
+| Bezpečnost | každý agent má jen své nástroje | stejné: dispečer sám nic nečte ani nezapisuje, nástroje má jen specialista |
+
+Pro zákaznickou podporu s jasně oddělenými úlohami je pevný výběr spolehlivější a levnější.
+Dispečer se hodí jako doplněk pro uživatele, kteří nevědí, kam se obrátit.
+Proto je v zadání povinný pevný výběr a „Vyber sám“ je jen čtvrté tlačítko navíc.

@@ -7,12 +7,12 @@
 <style>
   :root {
     --cream: #f6efe2; --paper: #fffaf1; --ink: #2b2118; --muted: #7a6a58;
-    --orange: #c8571b; --green: #2f5d46; --mustard: #d9a521; --red: #a4161a; --line: #e3d6c0;
+    --orange: #c8571b; --green: #2f5d46; --mustard: #d9a521; --red: #a4161a; --line: #e3d6c0; --plum: #5b3a5e;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--cream); color: var(--ink);
          font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
   header { border-bottom: 4px solid var(--orange); box-shadow: 0 4px 0 var(--mustard), 0 8px 0 var(--green);
            padding-bottom: .75rem; margin-bottom: 2rem; }
   h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 2rem; letter-spacing: .02em; }
@@ -25,16 +25,21 @@
   .examples button { border: 1px dashed var(--muted); background: transparent; color: var(--muted);
                      border-radius: 999px; padding: .15rem .65rem; cursor: pointer; font: inherit; }
   .examples button:hover { color: var(--ink); border-color: var(--ink); }
-  .buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+  .buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+  @media (max-width: 640px) { .buttons { grid-template-columns: repeat(2, 1fr); } }
   .agent-btn { border: 0; border-radius: 6px; padding: .85rem .5rem; font: inherit; font-weight: 700;
                color: #fff; cursor: pointer; line-height: 1.25; }
-  .agent-btn small { display: block; font-weight: 400; opacity: .85; font-size: .78rem; }
+  .agent-btn small { display: block; font-weight: 400; opacity: .85; font-size: .76rem; }
   .agent-btn[data-button="1"] { background: var(--green); }
   .agent-btn[data-button="2"] { background: var(--orange); }
   .agent-btn[data-button="3"] { background: var(--mustard); color: var(--ink); }
+  .agent-btn[data-button="4"] { background: var(--plum); }
   .agent-btn:disabled { opacity: .45; cursor: wait; }
+  .convo { display: flex; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .85rem; color: var(--muted); }
+  .convo button { border: 1px solid var(--muted); background: transparent; border-radius: 4px; padding: .15rem .6rem;
+                  font: inherit; color: var(--ink); cursor: pointer; }
   section.result { margin-top: 2rem; }
-  .result h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .5rem; }
+  .result h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 1.25rem 0 .5rem; }
   #agent-name { color: var(--ink); text-transform: none; letter-spacing: 0; }
   #answer { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 1rem;
             min-height: 4rem; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -45,14 +50,20 @@
   .notice.show { display: block; }
   #error { background: #fde8e6; border-left: 5px solid var(--red); color: var(--red); }
   #warning { background: #fff4d6; border-left: 5px solid var(--mustard); }
-  .tools-title { margin-top: 1.25rem; }
-  #tools { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
+  .hidden { display: none; }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); font-size: .9rem; }
+  th, td { border: 1px solid var(--line); padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  th { background: #efe3cf; }
+  .list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
   #tools li details { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .7rem; }
+  #tools li.sub { margin-left: 1.75rem; }
+  #tools li.sub summary::before { content: "↳ "; color: var(--muted); }
   #tools summary { cursor: pointer; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
-  #tools .st { display: inline-block; width: 1.4rem; font-weight: 700; }
-  #tools .ok { color: var(--green); } #tools .fail { color: var(--red); } #tools .run { color: var(--muted); }
+  .st { display: inline-block; width: 1.4rem; font-weight: 700; }
+  .ok { color: var(--green); } .fail { color: var(--red); } .run { color: var(--muted); }
   #tools pre { margin: .4rem 0 0; font-size: .8rem; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
-  #tools .none { color: var(--muted); font-style: italic; }
+  .none { color: var(--muted); font-style: italic; }
+  #audit li { font-family: ui-monospace, Consolas, monospace; font-size: .82rem; color: var(--muted); }
   #meta { margin-top: .75rem; color: var(--muted); font-size: .85rem; }
   footer { margin-top: 3rem; font-size: .8rem; color: var(--muted); }
 </style>
@@ -69,7 +80,9 @@
     <textarea id="q" maxlength="2000" placeholder="Např. Jakou bundu doporučíš na zimní zápas?"></textarea>
     <div class="examples" aria-label="Příklady dotazů">
       <button type="button">Jakou bundu doporučíš na zimní zápas?</button>
+      <button type="button">A kolik stojí?</button>
       <button type="button">Jaký je stav objednávky PS-1002?</button>
+      <button type="button">Jaké objednávky má eva.ukazkova@example.com?</button>
       <button type="button">Jaký je stav objednávky PS-99999?</button>
       <button type="button">Napiš popis produktu Retro dres Dloubák 76.</button>
     </div>
@@ -77,6 +90,11 @@
       <button class="agent-btn" data-button="1" type="button">1 · Produktový poradce<small>product-expert · čte katalog</small></button>
       <button class="agent-btn" data-button="2" type="button">2 · Objednávky<small>order-agent · MCP databáze</small></button>
       <button class="agent-btn" data-button="3" type="button">3 · Copywriter<small>copywriter · skill brand-voice</small></button>
+      <button class="agent-btn" data-button="4" type="button">4 · Vyber sám<small>supervisor · agenta vybere model</small></button>
+    </div>
+    <div class="convo">
+      <span id="convo-state">Nová konverzace</span>
+      <button type="button" id="new-convo">Nová konverzace</button>
     </div>
   </form>
 
@@ -86,9 +104,20 @@
     <div id="warning" class="notice"></div>
     <div id="error" class="notice" role="alert"></div>
 
-    <h2 class="tools-title">Nástroje, které agent volal</h2>
-    <ul id="tools"><li class="none">zatím žádné</li></ul>
+    <div id="orders-box" class="hidden">
+      <h2>Objednávky (strukturovaný výstup)</h2>
+      <table>
+        <thead><tr><th>Číslo</th><th>Stav</th><th>Vytvořena</th><th>Položky</th><th>Celkem</th><th>Doprava</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </div>
+
+    <h2>Nástroje, které agent volal</h2>
+    <ul id="tools" class="list"><li class="none">zatím žádné</li></ul>
     <div id="meta"></div>
+
+    <h2>Audit z HTTP hooku</h2>
+    <ul id="audit" class="list"><li class="none">zatím nic</li></ul>
   </section>
 
   <footer>Smyšlený e-shop pro domácí úkol. Všechna data jsou vymyšlená.</footer>
@@ -98,31 +127,46 @@
 const $ = (id) => document.getElementById(id);
 const answer = $("answer"), toolsList = $("tools"), errorBox = $("error"), warningBox = $("warning");
 const buttons = [...document.querySelectorAll(".agent-btn")];
-let source = null, finished = false;
+let source = null, finished = false, sessionId = null;
+// Pokračování konverzace: každé tlačítko má vlastní konverzaci (session_id od serveru).
+const sessions = {}, turns = {};
 const toolItems = new Map();
 
 document.querySelectorAll(".examples button").forEach((b) =>
   b.addEventListener("click", () => { $("q").value = b.textContent; $("q").focus(); }));
 buttons.forEach((b) => b.addEventListener("click", () => ask(b.dataset.button)));
+$("new-convo").addEventListener("click", () => {
+  for (const k of Object.keys(sessions)) { delete sessions[k]; delete turns[k]; }
+  $("convo-state").textContent = "Nová konverzace";
+});
 
 function setBusy(busy) { buttons.forEach((b) => (b.disabled = busy)); }
-
 function show(box, text) { box.textContent = text; box.classList.toggle("show", Boolean(text)); }
+function el(tag, text, cls) { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
 
 function reset(label) {
   answer.textContent = ""; answer.classList.remove("empty"); answer.classList.add("cursor");
   toolsList.innerHTML = '<li class="none">zatím žádné</li>'; toolItems.clear();
+  $("audit").innerHTML = '<li class="none">čekám na konec běhu…</li>';
+  $("orders-box").classList.add("hidden"); $("orders").innerHTML = "";
   show(errorBox, ""); show(warningBox, ""); $("meta").textContent = "";
   $("agent-name").textContent = label ? "· " + label : "";
+  sessionId = null;
 }
 
 function addTool(ev) {
   if (toolItems.size === 0) toolsList.innerHTML = "";
-  const li = document.createElement("li");
+  const li = el("li", null, ev.parent ? "sub" : "");
   li.innerHTML = '<details><summary><span class="st run">…</span><span class="name"></span></summary><pre class="input"></pre><pre class="out"></pre></details>';
-  li.querySelector(".name").textContent = ev.name;
+  const name = ev.name === "Agent" && ev.input && ev.input.subagent_type ? "Agent → " + ev.input.subagent_type : ev.name;
+  li.querySelector(".name").textContent = name;
   li.querySelector(".input").textContent = "vstup: " + JSON.stringify(ev.input, null, 2);
-  toolsList.appendChild(li);
+  const parentLi = ev.parent && toolItems.get(ev.parent);
+  if (parentLi) {  // nástroje specialisty pod voláním Agent
+    let after = parentLi;
+    while (after.nextElementSibling && after.nextElementSibling.classList.contains("sub")) after = after.nextElementSibling;
+    after.after(li);
+  } else toolsList.appendChild(li);
   toolItems.set(ev.id, li);
 }
 
@@ -135,7 +179,36 @@ function toolResult(ev) {
   li.querySelector(".out").textContent = (ev.ok ? "výsledek: " : "chyba: ") + (ev.summary || "");
 }
 
-function finish(ev) {
+function showOrders(data) {
+  const orders = (data && data.orders) || [];
+  if (!orders.length) return;
+  const tbody = $("orders");
+  for (const o of orders) {
+    const tr = document.createElement("tr");
+    const items = (o.items || []).map((i) => `${i.quantity}× ${i.sku} (${i.size}) ${i.unit_price} Kč`).join("\n");
+    const ship = [o.carrier, o.tracking_no].filter(Boolean).join(" · ");
+    for (const v of [o.order_id, o.status, o.created_at || "", items, o.total_czk != null ? o.total_czk + " Kč" : "", ship]) {
+      const td = el("td", v); td.style.whiteSpace = "pre-line"; tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+  $("orders-box").classList.remove("hidden");
+}
+
+async function loadAudit() {
+  const list = $("audit");
+  if (!sessionId) { list.innerHTML = '<li class="none">bez záznamu</li>'; return; }
+  try {
+    const rows = await (await fetch("/api/audit?" + new URLSearchParams({ session_id: sessionId }))).json();
+    list.innerHTML = "";
+    if (!rows.length) { list.appendChild(el("li", "žádné záznamy (hook posílá na http://localhost:8000)", "none")); return; }
+    for (const r of rows) {
+      list.appendChild(el("li", `${r.ts.slice(11, 19)}  ${r.ok ? "✓" : "✗"}  ${r.tool}${r.agent ? "  (" + r.agent + ")" : ""}`));
+    }
+  } catch { list.innerHTML = '<li class="none">audit nejde načíst</li>'; }
+}
+
+function finish(ev, button) {
   finished = true;
   if (source) source.close();
   answer.classList.remove("cursor");
@@ -145,7 +218,12 @@ function finish(ev) {
   if (ev && ev.cost_usd != null) parts.push("cena $" + ev.cost_usd.toFixed(4));
   if (ev && ev.num_turns != null) parts.push("kroků " + ev.num_turns);
   $("meta").textContent = parts.join(" · ");
+  if (ev && ev.session_id) {
+    sessions[button] = ev.session_id; turns[button] = (turns[button] || 0) + 1;
+    $("convo-state").textContent = `Konverzace s tlačítkem ${button}: ${turns[button]}. dotaz, další dotaz na ni naváže`;
+  }
   setBusy(false);
+  loadAudit();
 }
 
 function ask(button) {
@@ -155,18 +233,22 @@ function ask(button) {
   const label = buttons.find((b) => b.dataset.button === button).firstChild.textContent.trim();
   reset(label); setBusy(true); finished = false;
 
-  source = new EventSource("/api/ask?" + new URLSearchParams({ button, q }));
+  const params = { button, q };
+  if (sessions[button]) params.session = sessions[button];
+  source = new EventSource("/api/ask?" + new URLSearchParams(params));
   const on = (type, fn) => source.addEventListener(type, (e) => fn(JSON.parse(e.data)));
+  on("session", (ev) => { sessionId = ev.session_id; });
   on("text", (ev) => { answer.textContent += ev.delta; });
   on("tool", addTool);
   on("tool_result", toolResult);
+  on("structured", (ev) => showOrders(ev.data));
   on("warning", (ev) => show(warningBox, "⚠ " + ev.message));
   on("app_error", (ev) => show(errorBox, "Chyba: " + ev.message));
-  on("done", finish);
+  on("done", (ev) => finish(ev, button));
   source.onerror = () => {
     if (finished) return;
     show(errorBox, "Spojení se serverem se přerušilo. Běží backend (uv run uvicorn app.main:app)?");
-    finish(null);
+    finish(null, button);
   };
 }
 </script>

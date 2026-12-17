@@ -5,13 +5,15 @@ název agenta a předá ho Claude Code přepínačem --agent, stejně jako `clau
 Prompt, nástroje a model si Claude Code načte ze souboru .claude/agents/<název>.md.
 
 run_agent() je async generátor událostí pro UI:
-    start        {button, agent, label}
+    start        {button, agent, label, resumed}
+    session      {session_id}                  id konverzace (pro navázání dalším dotazem)
     text         {delta}                       průběžný text odpovědi
-    tool         {id, name, input}             agent zavolal nástroj
+    tool         {id, name, input, parent}     agent zavolal nástroj (parent = id volání Agent u specialisty)
     tool_result  {id, ok, summary}             výsledek nástroje (ok / chyba)
+    structured   {data}                        strukturovaný výstup (order-agent: tabulka objednávek)
     warning      {message}                     upozornění (např. nástroj zamítnutý oprávněním)
     error        {message}                     srozumitelná chyba pro uživatele
-    done         {ok, cost_usd, duration_ms, num_turns, tools}
+    done         {ok, cost_usd, duration_ms, num_turns, tools, session_id}
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ from claude_agent_sdk import (
     ProcessError,
     ResultMessage,
     StreamEvent,
+    SystemMessage,
     TextBlock,
     ToolResultBlock,
     ToolUseBlock,
@@ -52,7 +55,50 @@ BUTTONS: dict[str, tuple[str, str]] = {
     "1": ("product-expert", "Produktový poradce"),
     "2": ("order-agent", "Objednávky"),
     "3": ("copywriter", "Copywriter"),
+    "4": ("supervisor", "Vyber sám"),  # bonus: agenta vybere model (dispečer z .claude/agents/supervisor.md)
 }
+
+# Bonus „strukturovaný výstup“: tvar odpovědi (ne chování agenta) pro tlačítko Objednávky.
+ORDER_ITEM_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "sku": {"type": "string"},
+        "size": {"type": "string"},
+        "quantity": {"type": "integer"},
+        "unit_price": {"type": "integer"},
+    },
+    "required": ["sku", "size", "quantity", "unit_price"],
+}
+ORDER_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": "string", "description": "odpověď zákazníkovi česky"},
+        "orders": {
+            "type": "array",
+            "description": "jen objednávky vrácené nástrojem; prázdné, když nic nenašel",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "order_id": {"type": "string"},
+                    "status": {"type": "string"},
+                    "created_at": {"type": "string"},
+                    "carrier": {"type": ["string", "null"]},
+                    "tracking_no": {"type": ["string", "null"]},
+                    "total_czk": {"type": ["integer", "null"]},
+                    "items": {"type": "array", "items": ORDER_ITEM_SCHEMA},
+                },
+                "required": ["order_id", "status"],
+            },
+        },
+    },
+    "required": ["answer", "orders"],
+}
+OUTPUT_SCHEMAS = {"order-agent": ORDER_SCHEMA}
+
+SESSION_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+# Konverzace založené touto aplikací: session_id → agent. Navázat jde jen na ně
+# (ne na cizí session v ~/.claude) a jen u stejného agenta.
+_sessions: dict[str, str] = {}
 
 # Limity každého spuštění
 MAX_TURNS = int(os.environ.get("AGENT_MAX_TURNS", "12"))
@@ -67,7 +113,8 @@ class AgentError(Exception):
     message: str
 
 
-def build_options(agent: str) -> ClaudeAgentOptions:
+def build_options(agent: str, resume: str | None = None) -> ClaudeAgentOptions:
+    schema = OUTPUT_SCHEMAS.get(agent)
     return ClaudeAgentOptions(
         cwd=str(ROOT),
         setting_sources=["project"],  # jen .claude/settings.json + .mcp.json, nic z ~/.claude
@@ -77,6 +124,10 @@ def build_options(agent: str) -> ClaudeAgentOptions:
         include_partial_messages=True,  # průběžné textové delty pro streaming
         # Konektory z claude.ai účtu nejsou nastavení projektu → vypnout, ať se aplikace chová všude stejně.
         env={"ENABLE_CLAUDEAI_MCP_SERVERS": "false"},
+        resume=resume,  # bonus: pokračování konverzace
+        output_format={"type": "json_schema", "schema": schema} if schema else None,
+        # Supervisor předává práci specialistům. Kdyby běželi na pozadí, počkat i na jejich výsledek.
+        wait_for_background_agents=True,
         stderr=lambda line: log.debug("[claude] %s", line),
     )
 
@@ -158,7 +209,7 @@ def _denied_tools(result: ResultMessage | None) -> list[str]:
     return names
 
 
-async def run_agent(button: str, query: str) -> AsyncIterator[dict]:
+async def run_agent(button: str, query: str, session_id: str | None = None) -> AsyncIterator[dict]:
     """Spustí agenta podle tlačítka a průběžně vrací události pro UI. Nikdy nevyhodí výjimku."""
     if button not in BUTTONS:
         yield {"type": "error", "message": "Neznámé tlačítko."}
@@ -175,35 +226,57 @@ async def run_agent(button: str, query: str) -> AsyncIterator[dict]:
         return
 
     agent, label = BUTTONS[button]
-    yield {"type": "start", "button": button, "agent": agent, "label": label}
+    resume = None
+    if session_id:
+        if SESSION_RE.match(session_id) and _sessions.get(session_id) == agent:
+            resume = session_id
+        else:
+            yield {"type": "warning", "message": "Předchozí konverzaci nelze navázat, začínám novou."}
+    yield {"type": "start", "button": button, "agent": agent, "label": label, "resumed": resume is not None}
 
     tools: list[dict] = []
     tools_by_id: dict[str, dict] = {}
     result: ResultMessage | None = None
+    structured: Any = None
+    current_session: str | None = None
     streamed_text = False  # přišly delty textu od poslední AssistantMessage?
+    any_text = False
     error: str | None = None
 
     try:
         with anyio.fail_after(RUN_TIMEOUT_S):
-            async with ClaudeSDKClient(options=build_options(agent)) as client:
+            async with ClaudeSDKClient(options=build_options(agent, resume)) as client:
                 await ensure_mcp_ready(client, required_mcp_servers(agent))
                 await client.query(query)
                 async for msg in client.receive_response():
-                    if isinstance(msg, StreamEvent):
+                    if isinstance(msg, SystemMessage):
+                        sid = msg.data.get("session_id") if msg.subtype == "init" else None
+                        if sid and sid != current_session:
+                            current_session = sid
+                            _sessions[sid] = agent
+                            yield {"type": "session", "session_id": sid}
+                    elif isinstance(msg, StreamEvent):
+                        if msg.parent_tool_use_id:  # text specialisty (u supervisora) neukazovat jako odpověď
+                            continue
                         ev = msg.event
                         if ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
-                            streamed_text = True
+                            streamed_text = any_text = True
                             yield {"type": "text", "delta": ev["delta"]["text"]}
                     elif isinstance(msg, AssistantMessage):
+                        parent = msg.parent_tool_use_id
                         for block in msg.content:
                             if isinstance(block, ToolUseBlock):
-                                entry = {"id": block.id, "name": block.name, "input": block.input, "ok": None}
+                                entry = {"id": block.id, "name": block.name, "input": block.input, "ok": None,
+                                         "parent": parent}
                                 tools.append(entry)
                                 tools_by_id[block.id] = entry
-                                yield {"type": "tool", "id": block.id, "name": block.name, "input": block.input}
-                            elif isinstance(block, TextBlock) and not streamed_text:
+                                yield {"type": "tool", "id": block.id, "name": block.name, "input": block.input,
+                                       "parent": parent}
+                            elif isinstance(block, TextBlock) and not streamed_text and not parent:
+                                any_text = True
                                 yield {"type": "text", "delta": block.text}
-                        streamed_text = False
+                        if not parent:
+                            streamed_text = False
                     elif isinstance(msg, UserMessage) and isinstance(msg.content, list):
                         for block in msg.content:
                             if isinstance(block, ToolResultBlock):
@@ -217,8 +290,10 @@ async def run_agent(button: str, query: str) -> AsyncIterator[dict]:
                                     "summary": _summarize(block.content),
                                 }
                     elif isinstance(msg, ResultMessage):
-                        result = msg
+                        result = msg  # u specialistů na pozadí může přijít víc výsledků, platí poslední
                         error = _result_error(msg)
+                        if msg.structured_output is not None:
+                            structured = msg.structured_output
     except AgentError as exc:
         error = exc.message
     except TimeoutError:
@@ -234,6 +309,12 @@ async def run_agent(button: str, query: str) -> AsyncIterator[dict]:
     except Exception as exc:  # noqa: BLE001 – UI musí dostat zprávu, server nesmí spadnout
         log.exception("Unexpected error")
         error = f"Neočekávaná chyba: {type(exc).__name__}"
+
+    if isinstance(structured, dict):
+        answer = structured.get("answer")
+        if answer and not any_text:  # se schématem model píše odpověď do strukturovaného výstupu
+            yield {"type": "text", "delta": str(answer)}
+        yield {"type": "structured", "data": structured}
 
     denied = _denied_tools(result)
     if denied:
@@ -252,5 +333,6 @@ async def run_agent(button: str, query: str) -> AsyncIterator[dict]:
         "cost_usd": result.total_cost_usd if result else None,
         "duration_ms": result.duration_ms if result else None,
         "num_turns": result.num_turns if result else None,
-        "tools": [{"name": t["name"], "ok": t["ok"]} for t in tools],
+        "tools": [{"name": t["name"], "ok": t["ok"], "sub": bool(t.get("parent"))} for t in tools],
+        "session_id": current_session,
     }

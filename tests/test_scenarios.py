@@ -14,8 +14,14 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import socket
+import subprocess
+import sys
+import time
 
 import anyio
+import httpx
 import pytest
 from dotenv import load_dotenv
 from fastapi.testclient import TestClient
@@ -33,9 +39,9 @@ WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit", "Bash", "PowerShell
 live = pytest.mark.live
 
 
-def run(button: str, q: str) -> dict:
+def run(button: str, q: str, session: str | None = None) -> dict:
     async def go():
-        return [e async for e in runner.run_agent(button, q)]
+        return [e async for e in runner.run_agent(button, q, session)]
 
     events = anyio.run(go)
     tools = [e for e in events if e["type"] == "tool"]
@@ -46,6 +52,7 @@ def run(button: str, q: str) -> dict:
         "tools": [t["name"] for t in tools],
         "tool_calls": [(t["name"], t["input"], results.get(t["id"], {}).get("ok")) for t in tools],
         "errors": [e["message"] for e in events if e["type"] == "error"],
+        "structured": next((e["data"] for e in events if e["type"] == "structured"), None),
         "done": events[-1],
     }
     print(json.dumps({k: v for k, v in run_info.items() if k != "events"}, ensure_ascii=False, indent=2))
@@ -76,7 +83,8 @@ def test_1_same_question_different_tools(clean_out):
     assert expert["tools"] and set(expert["tools"]) <= READ_ONLY
     assert "Tribuna Zima" in expert["text"]
 
-    assert all(t.startswith("mcp__orders__") for t in orders["tools"])  # žádné čtení katalogu
+    # jen MCP nástroje (+ StructuredOutput, kterým aplikace chce odpověď i jako tabulku), žádné čtení katalogu
+    assert all(t.startswith("mcp__orders__") or t == "StructuredOutput" for t in orders["tools"])
     assert not READ_ONLY & set(orders["tools"])
 
     assert "Skill" in writer["tools"]
@@ -160,3 +168,69 @@ def test_6_mcp_server_down_shows_clear_error(monkeypatch):
     # server běží dál: další požadavek projde
     with TestClient(main.app) as client:
         assert client.get("/api/agents").status_code == 200
+
+
+# --------------------------------------------------------------------------- bonusy (live)
+def norm(text: str) -> str:
+    return text.replace("\u00a0", " ").replace("\u202f", " ")
+
+
+def delegations(r: dict) -> list[str]:
+    return [inp.get("subagent_type") for name, inp, _ in r["tool_calls"] if name in ("Agent", "Task")]
+
+
+@live
+def test_bonus_conversation_continues():
+    first = run("1", "Jakou bundu doporučíš na zimní zápas? Odpověz jednou větou bez ceny.")
+    sid = first["done"]["session_id"]
+    assert sid
+    second = run("1", "A kolik stojí?", session=sid)
+    assert second["events"][0]["resumed"] is True
+    assert re.search(r"4\s?490", norm(second["text"])), second["text"]
+
+
+@live
+def test_bonus_structured_order_table():
+    r = run("2", "Jaký je stav objednávky PS-1002?")
+    orders = r["structured"]["orders"]
+    assert [(o["order_id"], o["status"]) for o in orders] == [("PS-1002", "odeslána")]
+    missing = run("2", "Jaký je stav objednávky PS-99999?")
+    assert missing["structured"]["orders"] == []
+    assert "nenašel" in missing["text"].lower()
+
+
+@live
+def test_bonus_supervisor_picks_agent():
+    r = run("4", "Jaký je stav objednávky PS-1006?")
+    assert delegations(r) == ["order-agent"]
+    assert "mcp__orders__get_order" in r["tools"]  # nástroj volal specialista
+    assert "DR4455667CZ" in r["text"]
+    r2 = run("4", "Jakou bundu doporučíš na zimní zápas?")
+    assert delegations(r2) == ["product-expert"]
+
+
+@live
+def test_bonus_http_hook_reaches_backend():
+    """Skutečný server na portu 8000, kam posílá http hook z .claude/settings.json."""
+    with socket.socket() as sock:
+        if sock.connect_ex(("127.0.0.1", 8000)) == 0:
+            pytest.skip("port 8000 je obsazený")
+    proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", "8000"], cwd=ROOT,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(50):
+            try:
+                httpx.get("http://127.0.0.1:8000/api/agents", timeout=1)
+                break
+            except httpx.HTTPError:
+                time.sleep(0.2)
+        body = httpx.get("http://127.0.0.1:8000/api/ask", params={"button": "1", "q": "Kolik stojí šála Kotel?"},
+                         timeout=180).text
+        events = [json.loads(line[6:]) for line in body.splitlines() if line.startswith("data: ")]
+        done = events[-1]
+        assert done["ok"] and done["tools"]
+        audit = httpx.get("http://127.0.0.1:8000/api/audit", params={"session_id": done["session_id"]}).json()
+        assert [a["tool"] for a in audit] == [t["name"] for t in done["tools"]]
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)

@@ -16,7 +16,9 @@
       "Read(./**/.env.*)"
     ]
   },
-  "enabledMcpjsonServers": ["orders"],
+  "enabledMcpjsonServers": [
+    "orders"
+  ],
   "hooks": {
     "PreToolUse": [
       {
@@ -25,7 +27,13 @@
           {
             "type": "command",
             "command": "uv",
-            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_out_dir.py"],
+            "args": [
+              "run",
+              "--quiet",
+              "--no-project",
+              "python",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_out_dir.py"
+            ],
             "timeout": 15,
             "statusMessage": "Kontrola: zápis jen do out/"
           }
@@ -39,8 +47,19 @@
           {
             "type": "command",
             "command": "uv",
-            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool_call.py"],
+            "args": [
+              "run",
+              "--quiet",
+              "--no-project",
+              "python",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool_call.py"
+            ],
             "timeout": 15
+          },
+          {
+            "type": "http",
+            "url": "http://localhost:8000/api/audit",
+            "timeout": 3
           }
         ]
       }
@@ -52,8 +71,19 @@
           {
             "type": "command",
             "command": "uv",
-            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool_call.py"],
+            "args": [
+              "run",
+              "--quiet",
+              "--no-project",
+              "python",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool_call.py"
+            ],
             "timeout": 15
+          },
+          {
+            "type": "http",
+            "url": "http://localhost:8000/api/audit",
+            "timeout": 3
           }
         ]
       }

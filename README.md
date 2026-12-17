@@ -90,6 +90,19 @@ claude --agent copywriter       # „Napiš popis produktu Retro dres Dloubák 7
 
 Neinteraktivně: `claude --agent order-agent -p "Jaký je stav objednávky PS-1002?"`.
 V session ukáže `/mcp` stav serveru `orders` a `/agents` soubory agentů.
+Bez samostatné instalace jde použít i Claude Code z rozšíření VS Code
+(`~/.vscode/extensions/anthropic.claude-code-<verze>/resources/native-binary/claude`).
+
+Ověřeno (Claude Code 2.1.351, `--setting-sources project`, tedy stejné nastavení jako aplikace):
+
+| Agent | Model z `init` | Nástroje, které agent dostal | Volal na testovací dotaz |
+|:--|:--|:--|:--|
+| `product-expert` | claude-haiku-5-5 | `Read`, `Grep`, `Glob` | Glob, Read, Grep, Read |
+| `order-agent` | claude-haiku-5-5 | `mcp__orders__get_order`, `mcp__orders__find_orders_by_email` | mcp__orders__get_order |
+| `copywriter` | claude-haiku-5-5 | `Skill`, `Read`, `Grep`, `Glob`, `Write` | Skill, Grep, Glob, Read, Write (`out/`) |
+
+`tools:` se tedy dodržuje i u hlavního vlákna spuštěného přes `--agent`. Interaktivní `claude` může navíc
+načíst MCP servery z uživatelského účtu, agenti je ale nevidí, protože nejsou v jejich `tools:`.
 
 ## Jak aplikace spouští agenty
 

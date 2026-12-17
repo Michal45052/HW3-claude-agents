@@ -5,7 +5,7 @@ Každý krok končí commitem. Push jen po kontrole (`git ls-files`, `git log -p
 ## Technické volby
 
 - Python 3.12, závislosti přes **uv** (`pyproject.toml`): `claude-agent-sdk==0.2.198`
-  (nejnovější na PyPI, vestavěný Claude Code 2.1.351), `mcp` (FastMCP), `fastapi`, `uvicorn`,
+  (nejnovější na PyPI, vestavěný Claude Code 2.1.351), `mcp<2` (FastMCP jako v lekci 3; v mcp 2.x se jmenuje MCPServer), `fastapi`, `uvicorn`,
   `python-dotenv`; pro testy `pytest`, `httpx`.
 - **Výběr agenta v kódu:** pevné mapování `{"1": "product-expert", "2": "order-agent", "3": "copywriter"}`.
   Backend předá název přes `extra_args={"agent": název}`, tedy stejný přepínač `--agent` jako v `claude --agent`.

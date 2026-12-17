@@ -183,7 +183,82 @@ transport stdio, SQLite `data/orders.db` otevřená **jen pro čtení**. V `.mcp
 zakázaná slova (`nejlepší`, `revoluční`, `!`…) a **povinnou šablonu**: perex, sekce „Detail, který dělá rozdíl“,
 „Na hřiště i do města“, „Parametry“ a podpis „Panenka Sport – chce to cit, ne sílu.“
 Copywriter má v `tools:` nástroj `Skill` a v promptu pokyn načíst skill před psaním.
-Že skill opravdu změnil výsledek, je vidět na struktuře souboru v `out/` (scénář 4).
+Že skill opravdu změnil výsledek, je vidět na struktuře souboru v `out/` (scénář 4). Test scénáře 4 hlídá
+šablonu, podpis, cenu z katalogu, žádný vykřičník, tykání a perex o jedné větě.
+
+### Bez skillu × se skillem
+
+Stejné zadání „Napiš popis produktu Polokošile Středový kruh.“ a stejná data z katalogu. Skutečné výstupy
+z běhu na modelu Haiku (`out/` není v gitu, proto jsou zkopírované sem):
+
+<table>
+<tr><th>Tlačítko 1 · <code>product-expert</code> (bez skillu)</th><th>Tlačítko 3 · <code>copywriter</code> (se skillem <code>brand-voice</code>)</th></tr>
+<tr><td valign="top">
+
+Nástroje: `Grep`, `Glob`, `Read`. Odpověď jen v chatu, nic neukládá.
+
+```markdown
+**Polokošile Středový kruh** – 1 290 Kč
+
+Elegantní polokošile z mercerované bavlny (100 %)
+s jemným leskem. Má úzký límeček a malý vyšitý kruh
+na hrudi místo velkého loga. Vypadá upraveně, ale nosí
+se pohodlně. Hodí se do společnosti, do práce
+i na večeři po zápase.
+
+- **Barvy:** krémová, tmavě zelená, cihlová
+- **Velikosti (skladem):** S (10 ks), M (14 ks),
+  L (14 ks), XL (7 ks), XXL (3 ks)
+- **Péče:** praní na 30 °C, žehlit naruby
+
+Zdroj: catalog/ps-polo-stred.md
+```
+
+</td><td valign="top">
+
+Nástroje: `Skill` → `Glob` → `Read` → `Write out/ps-polo-stred-popis.md`.
+
+```markdown
+# Polokošile Středový kruh
+
+*Polokošile s úzkým límečkem, která tě provede
+od hřiště až po večeři po zápase.*
+
+## Detail, který dělá rozdíl
+
+Místo velkého loga má polokošile malý vyšitý kruh
+na hrudi. Působí nenápadně a nechá vyniknout střih. …
+
+## Na hřiště i do města
+
+Nosíš ji do společnosti, do práce i na večeři
+po zápase. …
+
+## Parametry
+
+- **Materiál:** mercerovaná bavlna 100 %, jemný lesk
+- **Barvy:** krémová, tmavě zelená, cihlová
+- **Velikosti skladem:** S (10 ks), M (14 ks), …
+- **Cena:** 1290 Kč
+- **Péče:** praní na 30 °C, žehlit naruby
+
+---
+
+Panenka Sport – chce to cit, ne sílu.
+```
+
+</td></tr>
+</table>
+
+Co přidal skill, a nikde jinde to není (ani v promptu agenta, ani v katalogu):
+
+| Pravidlo ze skillu | Bez skillu | Se skillem |
+|:--|:--|:--|
+| šablona: perex a sekce „Detail, který dělá rozdíl“, „Na hřiště i do města“, „Parametry“ | ne, volný text | ano, doslova |
+| tykání | neosobní text | „Nosíš ji…“, „provede tě…“ |
+| „S citem pro detail“: jeden detail rozvedený v samostatné sekci | detail zmíněný v jedné větě | samostatná sekce o vyšitém kruhu |
+| podpis „Panenka Sport – chce to cit, ne sílu.“ | ne | ano, poslední řádek |
+| výstup uložený jako soubor do `out/` | ne | ano |
 
 ## Hooky
 

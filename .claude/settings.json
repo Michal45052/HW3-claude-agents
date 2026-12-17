@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read(./catalog/**)",
+      "Grep",
+      "Glob",
+      "Skill",
+      "Edit(./out/**)",
+      "mcp__orders__get_order",
+      "mcp__orders__find_orders_by_email"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./**/.env.*)"
+    ]
+  },
+  "enabledMcpjsonServers": ["orders"],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_out_dir.py"],
+            "timeout": 15,
+            "statusMessage": "Kontrola: zápis jen do out/"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool_call.py"],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv",
+            "args": ["run", "--quiet", "--no-project", "python", "${CLAUDE_PROJECT_DIR}/.claude/hooks/log_tool_call.py"],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

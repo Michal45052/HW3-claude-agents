@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "orders": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--quiet",
+        "--project",
+        "${CLAUDE_PROJECT_DIR:-.}",
+        "python",
+        "${CLAUDE_PROJECT_DIR:-.}/mcp_server/orders_server.py"
+      ],
+      "env": {
+        "ORDERS_DB": "${ORDERS_DB:-data/orders.db}"
+      }
+    }
+  }
+}

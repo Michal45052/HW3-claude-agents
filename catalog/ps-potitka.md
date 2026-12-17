@@ -1,4 +1,4 @@
-# Potítka Dloubák (2 ks)
+# Potítka Dloubáček (2 ks)
 
 - **Kód (SKU):** PS-POTITKA
 - **Kategorie:** Doplňky

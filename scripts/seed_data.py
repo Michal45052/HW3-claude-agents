@@ -27,7 +27,7 @@ DEFAULT_DB = ROOT / "data" / "orders.db"
 PRODUCTS: list[dict] = [
     {
         "sku": "PS-DRES-76",
-        "name": "Retro dres Dloubák 76",
+        "name": "Retro dres Dloubáček 76",
         "category": "Fotbal – dresy",
         "price": 1490,
         "material": "100 % bavlněný piké 220 g/m², límeček na dva knoflíky",
@@ -392,7 +392,7 @@ PRODUCTS: list[dict] = [
     },
     {
         "sku": "PS-POTITKA",
-        "name": "Potítka Dloubák (2 ks)",
+        "name": "Potítka Dloubáček (2 ks)",
         "category": "Doplňky",
         "price": 190,
         "material": "froté bavlna (85 %), elastan (15 %)",

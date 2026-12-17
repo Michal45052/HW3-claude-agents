@@ -93,7 +93,7 @@ Stejná složka funguje i bez aplikace. Agenti mají stejné nástroje, model, M
 ```bash
 claude --agent product-expert   # „Jakou bundu doporučíš na zimní zápas?“
 claude --agent order-agent      # „Jaký je stav objednávky PS-1002?“
-claude --agent copywriter       # „Napiš popis produktu Retro dres Dloubák 76.“
+claude --agent copywriter       # „Napiš popis produktu Retro dres Dloubáček 76.“
 claude --agent supervisor       # bonus: „Jaký je stav objednávky PS-1006?“ → předá order-agent
 ```
 

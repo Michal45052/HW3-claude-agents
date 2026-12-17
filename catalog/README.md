@@ -11,13 +11,13 @@
 | PS-TASKA-VYJEZD | Taška přes rameno Výjezd | 1290 Kč | ps-taska-vyjezd.md |
 | PS-BATOH-SATNA | Batoh Šatna | 1490 Kč | ps-batoh-satna.md |
 | PS-KULICH-ZIMA | Kulich Severní tribuna | 490 Kč | ps-kulich-zima.md |
-| PS-POTITKA | Potítka Dloubák (2 ks) | 190 Kč | ps-potitka.md |
+| PS-POTITKA | Potítka Dloubáček (2 ks) | 190 Kč | ps-potitka.md |
 
 ## Fotbal – dresy
 
 | SKU | Produkt | Cena | Soubor |
 |:--|:--|--:|:--|
-| PS-DRES-76 | Retro dres Dloubák 76 | 1490 Kč | ps-dres-76.md |
+| PS-DRES-76 | Retro dres Dloubáček 76 | 1490 Kč | ps-dres-76.md |
 | PS-DRES-HOST | Venkovní dres Hostující 76 | 1490 Kč | ps-dres-host.md |
 | PS-DRES-BRANKAR | Brankářský dres Jistota | 1690 Kč | ps-dres-brankar.md |
 

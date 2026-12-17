@@ -1,4 +1,4 @@
-# Retro dres Dloubák 76
+# Retro dres Dloubáček 76
 
 - **Kód (SKU):** PS-DRES-76
 - **Kategorie:** Fotbal – dresy

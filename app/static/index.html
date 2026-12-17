@@ -708,6 +708,11 @@ function showOrders(t, data) {
 }
 function stat(label, value) { const s = el("span", "stat", label); s.append(el("b", null, value)); return s; }
 
+// Backend ukládá čas v UTC (ISO 8601), uživateli ho ukážeme v místním čase prohlížeče
+function localTime(ts) {
+  const d = new Date(ts);
+  return isNaN(d) ? String(ts).slice(11, 19) : d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
 async function loadAudit(t) {
   if (!t.session) { t.aCount.textContent = "0"; t.auditList.append(el("li", null, "Bez záznamu.")); return; }
   try {
@@ -716,7 +721,7 @@ async function loadAudit(t) {
     if (!rows.length) { t.auditList.append(el("li", null, "Žádné záznamy. Hook posílá na http://localhost:8000.")); return; }
     for (const r of rows) {
       const li = el("li");
-      li.append(el("span", null, r.ts.slice(11, 19) + "  "), el("span", r.ok ? "ok" : "fail", r.ok ? "✓ " : "✗ "),
+      li.append(el("span", null, localTime(r.ts) + "  "), el("span", r.ok ? "ok" : "fail", r.ok ? "✓ " : "✗ "),
                 el("span", null, r.tool + (r.agent ? "  · " + r.agent : "")));
       t.auditList.append(li);
     }

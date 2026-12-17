@@ -26,7 +26,6 @@ Proč a jak projekt vznikl popisují [GOAL.md](GOAL.md) a [PLAN.md](PLAN.md).
 | 1 | `product-expert` | odpovídá na dotazy o zboží ze souborů v `catalog/` | `Read`, `Grep`, `Glob` | **omezené nástroje**: jen čtení, nic nezapíše ani nespustí |
 | 2 | `order-agent` | najde objednávku podle čísla nebo e-mailu a řekne stav | `mcp__orders__get_order`, `mcp__orders__find_orders_by_email`, `StructuredOutput`¹ | **vlastní MCP server** (FastMCP + SQLite) z `.mcp.json` |
 | 3 | `copywriter` | napíše popis produktu ve stylu značky a uloží ho do `out/` | `Skill`, `Read`, `Grep`, `Glob`, `Write` | **skill** `brand-voice` (`.claude/skills/brand-voice/SKILL.md`) |
-
 | 4 *(bonus)* | `supervisor` | dispečer: sám nic neumí, podle dotazu předá úkol jednomu ze tří agentů | `Agent(product-expert, order-agent, copywriter)` | **sub-agenti**: model vybírá agenta |
 
 Všichni mají `model: haiku`. Nad všemi platí **hooky** a **oprávnění** z `.claude/settings.json`.
@@ -64,7 +63,9 @@ cp .env.example .env                      # a doplnit ANTHROPIC_API_KEY=…
 uv run python scripts/seed_data.py        # testovací data: catalog/*.md a data/orders.db
 ```
 
-Všechna data jsou smyšlená a vytváří je skript [scripts/seed_data.py](scripts/seed_data.py).
+Všechna data jsou smyšlená a vytváří je skript [scripts/seed_data.py](scripts/seed_data.py):
+katalog s 29 produkty v 9 kategoriích (dresy, trenýrky a štulpny, výbava, míče, obuv, trénink, trička,
+mikiny, kalhoty, bundy, doplňky; přehled v [catalog/README.md](catalog/README.md)) a 12 objednávek.
 Katalog je v repu kvůli čitelnosti (test hlídá, že odpovídá výstupu skriptu). Databáze se do gitu nedává.
 
 ### První otevření složky v Claude Code (jednou)
@@ -161,8 +162,8 @@ transport stdio, SQLite `data/orders.db` otevřená **jen pro čtení**. V `.mcp
 | `get_order` | `order_id` (např. `PS-1002`) | stav, datum, položky, celková cena, dopravce, číslo zásilky, poznámka. Když objednávka neexistuje: `{"found": false, …}` |
 | `find_orders_by_email` | `email` | seznam objednávek zákazníka (číslo, datum, stav), případně `found: false` |
 
-- Data: 10 objednávek ve stavech přijata, zaplacena, odeslána, doručena, zrušena a vrácena.
-  Zákazníci jsou vymyšlení, e-maily `@example.com`. Čísla objednávek jsou `PS-1001` až `PS-1010`.
+- Data: 12 objednávek ve stavech přijata, zaplacena, odeslána, doručena, zrušena a vrácena.
+  Zákazníci jsou vymyšlení, e-maily `@example.com`. Čísla objednávek jsou `PS-1001` až `PS-1012`.
 - Neplatný vstup (např. `DROP TABLE`) vrátí `found: false`, SQL se skládá jen s parametry.
 - Chyba databáze za běhu: nástroj vrátí chybu (`isError`), UI ji ukáže jako ✗ a agent má v promptu,
   že nemá nic domýšlet.

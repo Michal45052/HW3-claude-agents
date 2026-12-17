@@ -43,7 +43,7 @@ GOAL.md, PLAN.md, README.md
 `pyproject.toml` přes `uv`, `uv sync`, adresáře. Commit.
 
 ### 2. Data a MCP server
-- `scripts/seed_data.py`: ~8 produktů jako Markdown s parametry (materiál, velikosti, cena, skladem, péče).
+- `scripts/seed_data.py`: ~8 produktů (později rozšířeno na 29) jako Markdown s parametry (materiál, velikosti, cena, skladem, péče).
   Sortiment: retro dres s límečkem, tepláková souprava, kopačky a sálovky v retro designu,
   polokošile, mikina, šála, kšiltovka a zimní bunda na tribunu. SQLite `data/orders.db`: tabulky `orders`, `order_items`,
   ~10 objednávek s různými stavy (přijata, zaplacena, odeslána + číslo zásilky, doručena, zrušena).

@@ -136,6 +136,12 @@ def test_4_copywriter_follows_brand_voice_skill(clean_out):
     assert text.rstrip().endswith("Panenka Sport – chce to cit, ne sílu.")
     assert "1290 Kč" in text.replace("\u00a0", " ").replace("1 290", "1290")
     assert "!" not in text
+    # tón ze skillu: tykání, žádné vykání
+    formal = re.findall(r"\b(chcete|máte|můžete|budete|potřebujete|jste|vám|vás|váš|vaše|vaši)\b", text, re.I)
+    assert not formal, f"vykání místo tykání: {formal}"
+    # perex ze šablony: první řádek v kurzívě pod nadpisem, právě jedna věta
+    perex = next(ln for ln in text.splitlines() if ln.startswith("*") and not ln.startswith("**"))
+    assert len(re.findall(r"[.?…]", perex.strip("* ").rstrip("."))) == 0, f"perex má víc vět: {perex}"
 
 
 # --------------------------------------------------------------------------- 5

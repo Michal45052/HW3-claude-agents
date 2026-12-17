@@ -18,7 +18,8 @@ hezké a nadčasové: nosí se na hřišti i ve společnosti.
   Nepoužívej fráze typu „retro šik“ nebo „návrat do minulosti“.
 - **Kvalita konkrétně.** Vždy jmenuj materiál přesně podle katalogu (např. „merino vlna“, „bavlněný piké 220 g/m²“).
 - **Z hřiště do ulic.** Ukaž, kde se kus nosí na sport a kde v běžném životě.
-- **Tykáme.** Krátké věty, nejvýš 20 slov na větu.
+- **Tykáme, vždy a všude.** Píšeš „nosíš“, „chceš“, „hodí se ti“. Nikdy „nosíte“, „chcete“, „vám“, „váš“.
+  Krátké věty, nejvýš 20 slov na větu.
 - **S citem pro detail.** Každý text vyzdvihne jeden konkrétní detail produktu (pole „Detail“ v katalogu).
 
 ## Zakázaná slova a fráze
@@ -34,7 +35,7 @@ Výstup je Markdown přesně v této struktuře. Nadpisy sekcí piš doslova:
 ```markdown
 # <Název produktu>
 
-*<Perex: jedna věta, nejvýš 20 slov, propojí hřiště a město.>*
+*<Perex: právě jedna věta, nejvýš 20 slov, tykání, propojí hřiště a město.>*
 
 ## Detail, který dělá rozdíl
 
@@ -61,5 +62,7 @@ Panenka Sport – chce to cit, ne sílu.
 
 - [ ] Struktura a nadpisy přesně podle šablony, poslední řádek je slogan.
 - [ ] Žádné zakázané slovo, žádný vykřičník.
+- [ ] Všude tykání: žádné „chcete“, „máte“, „můžete“, „vám“, „vás“, „váš“, „vaše“.
+- [ ] Perex je právě jedna věta (jedna tečka na konci), nejvýš 20 slov.
 - [ ] Materiál, cena a velikosti odpovídají katalogu.
 - [ ] Jeden konkrétní detail je vyzdvižený v sekci „Detail, který dělá rozdíl“.

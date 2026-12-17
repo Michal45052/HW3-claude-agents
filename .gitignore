@@ -1,0 +1,22 @@
+# Tajné údaje – NIKDY necommitovat
+.env
+.claude/settings.local.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Lokální data aplikace
+*.db
+*.sqlite
+out/
+logs/
+
+# Editor / OS
+.vscode/
+.DS_Store
+
+# Osobní poznámky
+POZNAMKY.md
